@@ -68,7 +68,7 @@ bot_token_env = "CRONCHK_TELEGRAM_TOKEN"
 
 ## Install with Docker Compose
 
-The docs of the website have the full steps. Until cronchk.com is published, read them with `make website` (the source files are Zola pages in `website/content/docs/`): [the install guide](https://cronchk.com/docs/install/) ([source](website/content/docs/install.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/install/)) for Docker Compose, the container image and the binary, the database, the reverse proxy, backups and upgrades; [the providers](https://cronchk.com/docs/providers/) ([source](website/content/docs/providers.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/providers/)); and [the watchdog guide](https://cronchk.com/docs/watchdog/) ([source](website/content/docs/watchdog.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/watchdog/)). This section is the short form.
+The docs of the website have the full steps; `make website` builds them on your machine (the source files are Zola pages in `website/content/docs/`): [the install guide](https://cronchk.com/docs/install/) ([source](website/content/docs/install.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/install/)) for Docker Compose, the container image and the binary, the database, the reverse proxy, backups and upgrades; [the providers](https://cronchk.com/docs/providers/) ([source](website/content/docs/providers.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/providers/)); and [the watchdog guide](https://cronchk.com/docs/watchdog/) ([source](website/content/docs/watchdog.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/watchdog/)). This section is the short form.
 
 The repository has a `Dockerfile` (one static binary and the CA certificates, with no shell) and a `docker-compose.yml` with the engine and Postgres 16.
 
