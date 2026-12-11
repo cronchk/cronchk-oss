@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT rc.organization_id, rc.receiver, rc.expires_at,\n                  rc.confirmed_at IS NOT NULL AS \"confirmed!\"\n           FROM receiver_confirmations rc\n           WHERE rc.provider = 'email' AND rc.token_hash = $1\n           FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "receiver",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "expires_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 3,
+        "name": "confirmed!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "8b9130f39efbc5d79bb36381a43fc974bae8e101966dbba9d0ec6db9f41877c7"
+}

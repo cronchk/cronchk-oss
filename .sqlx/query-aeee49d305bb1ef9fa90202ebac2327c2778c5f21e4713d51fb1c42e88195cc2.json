@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE receiver_confirmations SET failed_attempts = $3, failed_since = $4\n             WHERE organization_id = $1 AND provider = 'whatsapp' AND receiver = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int4",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aeee49d305bb1ef9fa90202ebac2327c2778c5f21e4713d51fb1c42e88195cc2"
+}

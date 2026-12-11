@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="{{ t.tag() }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · cronchk</title>
+<link rel="stylesheet" href="/static/app.css?v={{ version }}">
+<link rel="icon" href="/static/icon.svg?v={{ version }}" type="image/svg+xml">
+<script src="/static/app.js?v={{ version }}" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">cronchk</a>
+  <nav class="topnav">
+    {% if let Some(u) = user %}
+    <a href="/profile">{{ u.name }}</a>
+    <form method="post" action="/logout" class="inline-form">
+      <button type="submit" class="link-button">{{ t.get("nav-logout") }}</button>
+    </form>
+    {% else %}
+    <a href="/login">{{ t.get("nav-login") }}</a>
+    <a href="/signup">{{ t.get("nav-signup") }}</a>
+    {% endif %}
+  </nav>
+</header>
+<main class="page">
+{% block content %}{% endblock %}
+</main>
+<footer class="footer">{{ t.get("footer-text") }} · {{ version }}
+{%- if let Some(url) = t.terms_url() %} · <a href="{{ url }}">{{ t.get("legal-terms") }}</a>{% endif %}
+{%- if let Some(url) = t.privacy_url() %} · <a href="{{ url }}">{{ t.get("legal-privacy") }}</a>{% endif %}</footer>
+</body>
+</html>

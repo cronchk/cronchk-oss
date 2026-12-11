@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"count!\" FROM\n               (SELECT DISTINCT c.provider,\n                       CASE WHEN c.provider = 'email' THEN lower(btrim(r.receiver))\n                            ELSE btrim(r.receiver) END\n                FROM channels c CROSS JOIN LATERAL unnest(c.receivers) AS r(receiver)\n                WHERE c.organization_id = $1 AND c.id = ANY($2)) AS routed",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "7ea8a3f685c79ca6d43a05da87bf954ce9e4a2080adb0a1c3724627b43e401e0"
+}

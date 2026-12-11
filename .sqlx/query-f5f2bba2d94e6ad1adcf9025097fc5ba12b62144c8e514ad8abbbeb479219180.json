@@ -1,0 +1,108 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id AS \"number!\", r.run_id AS \"run_id!\", r.state AS \"state!\",\n                  (r.ended_at IS NULL) AS \"open!\",\n                  trunc(EXTRACT(EPOCH FROM ($2::timestamptz - r.started_at)))::bigint AS \"started_ago!\",\n                  to_char(r.started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')\n                      AS \"started_utc!\",\n                  trunc(EXTRACT(EPOCH FROM (r.deadline - $2::timestamptz)))::bigint AS \"due_in!\",\n                  to_char(r.deadline AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')\n                      AS \"deadline_utc!\",\n                  trunc(EXTRACT(EPOCH FROM (r.ended_at - r.started_at)))::bigint AS duration,\n                  r.end_reason, r.host AS \"host!\", r.tags AS \"tags!\", r.message AS \"message!\",\n                  r.exit_code, r.alarm_count AS \"alarm_count!\"\n           FROM runs r\n           WHERE r.job_id = $1 AND r.ended_at IS NULL\n           ORDER BY r.id\n           LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "number!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "run_id!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "state!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "open!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "started_ago!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "started_utc!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "due_in!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "deadline_utc!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "duration",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "end_reason",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "host!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 11,
+        "name": "tags!",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 12,
+        "name": "message!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 13,
+        "name": "exit_code",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 14,
+        "name": "alarm_count!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      true,
+      false,
+      false,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "f5f2bba2d94e6ad1adcf9025097fc5ba12b62144c8e514ad8abbbeb479219180"
+}

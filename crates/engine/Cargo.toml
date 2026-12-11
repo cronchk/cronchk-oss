@@ -1,0 +1,64 @@
+[package]
+name = "cronchk"
+description = "Heartbeat monitor for scheduled jobs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+homepage.workspace = true
+
+[[bin]]
+name = "cronchk"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+argon2 = "0.6"
+askama = "0.16"
+axum = "0.8"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4", features = ["derive", "env"] }
+# The provider catalog is a separate repository, cloned into providers/.
+cronchk-providers = { path = "../../providers" }
+fluent-templates = "0.15"
+getrandom = "0.3"
+# The account tag in the security log (src/security.rs). sqlx already uses it.
+hmac = "0.12"
+# The HTTP server loop (src/http_server.rs). axum already uses both crates.
+hyper = { version = "1", features = ["server", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "server", "http1", "server-graceful"] }
+ipnet = "2"
+# The metrics of `/metrics` (src/metrics.rs): the OpenMetrics text format. It
+# has no network code and no TLS crate.
+prometheus-client = "0.26"
+# The password prompt of `cronchk create-user`, with no echo.
+rpassword = "7"
+# Static files inside the binary, also in debug builds and tests.
+rust-embed = { version = "8", features = ["mime-guess", "debug-embed"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging", "tls12"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+# sqlx 0.8 matches the installed sqlx-cli. TLS uses rustls with ring only.
+sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "macros", "migrate", "chrono", "json"] }
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal", "time"] }
+toml = "0.9"
+tower = { version = "0.5", features = ["timeout"] }
+tower-http = { version = "0.6", features = ["trace"] }
+tracing = "0.1"
+# `json`: the JSON log format (`log_format = "json"`). It adds tracing-serde only.
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "json"] }
+url = "2"
+
+[dev-dependencies]
+async-trait = "0.1"
+# The log tests also catch the records of the `log` crate. tracing-subscriber
+# already uses it.
+tracing-log = "0.2"
+wiremock = "0.6"
+tempfile = "3"
+tower = { version = "0.5", features = ["timeout", "util"] }
+
+[lints]
+workspace = true

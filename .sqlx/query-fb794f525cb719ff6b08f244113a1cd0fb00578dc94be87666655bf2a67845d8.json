@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO invitations (organization_id, email, role, token_hash, invited_by, expires_at)\n         VALUES ($1, $2, $3, $4, $5, clock_timestamp() + $6::int * interval '1 day')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text",
+        "Bytea",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fb794f525cb719ff6b08f244113a1cd0fb00578dc94be87666655bf2a67845d8"
+}

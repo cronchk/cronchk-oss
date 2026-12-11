@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE runs SET next_alarm_at = NULL\n             WHERE job_id = $1 AND state = 'late' AND ended_at IS NULL\n               AND next_alarm_at IS NOT NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bbb94e9af3ebfa73cc1294e5d9db665158b47f31c86b4ddd22cf1ea8d65fd66d"
+}

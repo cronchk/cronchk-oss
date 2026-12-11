@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT rc.organization_id, o.name, rc.receiver,\n                  rc.confirmed_at IS NOT NULL AS \"confirmed!\"\n           FROM receiver_confirmations rc JOIN organizations o ON o.id = rc.organization_id\n           WHERE rc.provider = 'email' AND rc.token_hash = $1\n             AND rc.expires_at > clock_timestamp()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "organization_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "receiver",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "confirmed!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "d5ba30016022c4b4c8d829bd6c1e714b0d2446a37644d9a94a074b64b85a2709"
+}

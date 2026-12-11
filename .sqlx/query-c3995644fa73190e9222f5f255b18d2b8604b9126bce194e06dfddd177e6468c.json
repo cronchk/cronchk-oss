@@ -1,0 +1,80 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH clock AS (SELECT $5::timestamptz AS now),\n           -- Sort and limit the jobs first: the subqueries below run only for\n           -- the rows on the page.\n           shown AS (\n               SELECT id, name, status, paused,\n                      CASE WHEN paused THEN 5\n                           ELSE CASE status WHEN 'late' THEN 0 WHEN 'failed' THEN 1\n                                            WHEN 'running' THEN 2 WHEN 'ok' THEN 4\n                                            ELSE 3 END\n                      END AS rank\n               FROM jobs\n               WHERE organization_id = $1\n               ORDER BY rank, name, id\n               LIMIT $4\n           )\n           SELECT j.id AS \"id!\", j.name AS \"name!\", j.status AS \"status!\", j.paused AS \"paused!\",\n                  floor(EXTRACT(EPOCH FROM (clock.now - last.started_at)))::bigint AS last_start_ago,\n                  to_char(last.started_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')\n                      AS last_start_utc,\n                  done.duration AS last_duration,\n                  COALESCE(recent.states, ARRAY[]::text[]) AS \"recent!\",\n                  open.count AS \"open_count!\",\n                  open.runs AS open_runs\n           FROM shown j\n           CROSS JOIN clock\n           LEFT JOIN LATERAL (\n               SELECT started_at FROM runs WHERE job_id = j.id ORDER BY id DESC LIMIT 1\n           ) last ON true\n           LEFT JOIN LATERAL (\n               SELECT floor(EXTRACT(EPOCH FROM (ended_at - started_at)))::bigint AS duration\n               FROM runs\n               WHERE job_id = j.id AND end_reason IN ('success', 'fail')\n               ORDER BY id DESC LIMIT 1\n           ) done ON true\n           LEFT JOIN LATERAL (\n               SELECT array_agg(state ORDER BY id) AS states\n               FROM (SELECT id, state FROM runs WHERE job_id = j.id\n                     ORDER BY id DESC LIMIT $2) newest\n           ) recent ON true\n           CROSS JOIN LATERAL (\n               SELECT count(*) AS count,\n                      json_agg(json_build_object(\n                          'run_id', o.run_id,\n                          'state', o.state,\n                          'age', floor(EXTRACT(EPOCH FROM (clock.now - o.started_at)))::bigint,\n                          'due_in', trunc(EXTRACT(EPOCH FROM (o.deadline - clock.now)))::bigint,\n                          'deadline_utc',\n                              to_char(o.deadline AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')\n                      ) ORDER BY o.id) FILTER (WHERE o.n <= $3) AS runs\n               FROM (SELECT id, run_id, state, started_at, deadline,\n                            row_number() OVER (ORDER BY id) AS n\n                     FROM runs WHERE job_id = j.id AND ended_at IS NULL) o\n           ) open\n           ORDER BY j.rank, j.name, j.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "paused!",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "last_start_ago",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 5,
+        "name": "last_start_utc",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "last_duration",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "recent!",
+        "type_info": "TextArray"
+      },
+      {
+        "ordinal": 8,
+        "name": "open_count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 9,
+        "name": "open_runs",
+        "type_info": "Json"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "c3995644fa73190e9222f5f255b18d2b8604b9126bce194e06dfddd177e6468c"
+}

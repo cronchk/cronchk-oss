@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM alerts WHERE id IN (\n                     SELECT a.id FROM alerts a\n                     WHERE a.created_at < $1\n                       AND NOT EXISTS (SELECT 1 FROM deliveries d WHERE d.alert_id = a.id)\n                       AND NOT EXISTS (SELECT 1 FROM runs r\n                                       WHERE r.organization_id = a.organization_id\n                                         AND r.id = a.run_number\n                                         AND (r.ended_at IS NULL\n                                              OR (r.state = 'failed'\n                                                  AND r.incident_resolved_at IS NULL)\n                                              OR greatest(r.ended_at, r.incident_resolved_at)\n                                                 >= $1))\n                     LIMIT $2\n                     FOR UPDATE SKIP LOCKED)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b3d255558a5d39516efffea369d5eaa690695844a077eaf77830fa11b915d7ba"
+}

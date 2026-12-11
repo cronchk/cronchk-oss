@@ -1,0 +1,8 @@
+{#- The list of the docs pages. Set `current` (the permalink of the page) first. -#}
+{%- set docs = get_section(path="docs/_index.md", lang=lang) %}
+<nav class="docs-menu" aria-label="{{ trans(key="docs_pages", lang=lang) }}">
+  <a href="{{ docs.permalink }}"{% if current == docs.permalink %} aria-current="page"{% endif %}>{{ docs.title }}</a>
+  {%- for item in docs.pages %}
+  <a href="{{ item.permalink }}"{% if current == item.permalink %} aria-current="page"{% endif %}>{{ item.title }}</a>
+  {%- endfor %}
+</nav>

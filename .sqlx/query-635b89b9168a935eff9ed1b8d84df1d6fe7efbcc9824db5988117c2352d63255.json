@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE runs SET\n               state = CASE WHEN state = 'running' AND $4::timestamptz <= deadline\n                            THEN 'ok' ELSE 'late' END,\n               ended_at = $4::timestamptz,\n               end_reason = CASE WHEN id = $3 THEN 'success' ELSE 'later_success' END,\n               next_alarm_at = NULL,\n               incident_resolved_at = CASE WHEN state = 'late' THEN $4::timestamptz ELSE NULL END\n           WHERE job_id = $1 AND ended_at IS NULL AND id <= $2\n           RETURNING id,\n                     incident_resolved_at IS NOT NULL AND alarm_count > 0 AS \"alarmed!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "alarmed!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "635b89b9168a935eff9ed1b8d84df1d6fe7efbcc9824db5988117c2352d63255"
+}

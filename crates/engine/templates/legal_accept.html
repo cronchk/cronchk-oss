@@ -1,0 +1,8 @@
+{#- The sentence before a sign-up or an invitation button: the person accepts
+    the terms of use and the privacy policy of the install, when it has them. -#}
+{% if t.has_legal() %}
+<p class="hint legal-accept">{{ t.get("legal-accept") }}
+{%- if let Some(url) = t.terms_url() %} <a href="{{ url }}">{{ t.get("legal-terms-text") }}</a>{% endif %}
+{%- if t.terms_url().is_some() && t.privacy_url().is_some() %} {{ t.get("legal-and") }}{% endif %}
+{%- if let Some(url) = t.privacy_url() %} <a href="{{ url }}">{{ t.get("legal-privacy-text") }}</a>{% endif %}.</p>
+{% endif %}

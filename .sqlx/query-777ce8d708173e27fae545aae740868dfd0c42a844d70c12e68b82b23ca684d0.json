@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id FROM channels c\n                 WHERE c.organization_id = $1\n                   AND (c.is_default\n                        OR c.id IN (SELECT jc.channel_id FROM job_channels jc WHERE jc.job_id = $2))\n                 ORDER BY c.id\n                 FOR SHARE OF c",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "777ce8d708173e27fae545aae740868dfd0c42a844d70c12e68b82b23ca684d0"
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ config.title }}{% endblock title %}</title>
+<meta name="description" content="{% block description %}{{ trans(key="description", lang=lang) }}{% endblock description %}">
+<link rel="icon" href="{{ get_url(path="favicon.svg") }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ get_url(path="style.css") }}">
+<link rel="stylesheet" href="{{ get_url(path="giallo.css") }}">
+{%- block alternates %}{% endblock alternates %}
+</head>
+<body>
+<a class="skip" href="#content">{{ trans(key="skip", lang=lang) }}</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="{{ get_url(path="@/_index.md", lang=lang) }}">
+      <img src="{{ get_url(path="favicon.svg") }}" alt="" width="28" height="28">
+      <span>cronchk</span>
+    </a>
+    <nav class="nav">
+      <a href="{{ get_url(path="@/docs/_index.md", lang=lang) }}">{{ trans(key="nav_docs", lang=lang) }}</a>
+      <a href="{{ get_url(path="cronchk.sh") }}" download>{{ trans(key="nav_download", lang=lang) }}</a>
+      <a href="{{ config.extra.source }}">{{ trans(key="nav_source", lang=lang) }}</a>
+      {%- block language %}{% endblock language %}
+    </nav>
+  </div>
+</header>
+<main id="content">
+{% block content %}{% endblock content %}
+</main>
+<footer class="foot">
+  <div class="wrap foot-row">
+    <p>{{ trans(key="footer_license", lang=lang) }}</p>
+    <p>
+      <a href="{{ config.extra.source }}">{{ trans(key="footer_engine", lang=lang) }}</a>
+      ·
+      <a href="{{ config.extra.providers_source }}">{{ trans(key="footer_providers", lang=lang) }}</a>
+    </p>
+  </div>
+</footer>
+</body>
+</html>

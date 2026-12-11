@@ -1,0 +1,4 @@
+{#- The hreflang links of the page. Set `translations` first. -#}
+{%- for other in translations %}
+<link rel="alternate" hreflang="{{ other.lang }}" href="{{ other.permalink }}">
+{%- endfor %}

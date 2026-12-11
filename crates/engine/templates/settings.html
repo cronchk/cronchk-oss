@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("settings-title") }} · {{ membership.name }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <p class="hint"><a href="/o/{{ membership.slug }}">{{ membership.name }}</a></p>
+  <h1>{{ t.get("settings-title") }}</h1>
+  {% if let Some(message) = notice %}<p class="message notice" role="status">{{ message }}</p>{% endif %}
+  {% if let Some(message) = error %}<p class="message error" role="alert">{{ message }}</p>{% endif %}
+  {% if can_change %}
+  <form method="post" action="/o/{{ membership.slug }}/settings" class="form">
+    <label for="f-org-name">{{ t.get("signup-organization") }}</label>
+    <input id="f-org-name" name="name" type="text" maxlength="80" required value="{{ name }}">
+    <label for="f-org-language">{{ t.get("org-alert-language") }}</label>
+    <select id="f-org-language" name="language">
+      {% for option in languages %}
+      <option value="{{ option.tag }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+      {% endfor %}
+    </select>
+    <p class="hint">{{ t.get("org-alert-language-hint") }}</p>
+    <button type="submit" class="button primary">{{ t.get("settings-save") }}</button>
+  </form>
+  {% else %}
+  <dl class="facts">
+    <dt>{{ t.get("signup-organization") }}</dt><dd>{{ membership.name }}</dd>
+    <dt>{{ t.get("org-alert-language") }}</dt><dd>{{ language_label }}</dd>
+  </dl>
+  <p class="hint">{{ t.get("settings-owner-only") }}</p>
+  {% endif %}
+</section>
+<section class="panel narrow">
+  <h2>{{ t.get("settings-providers-title") }}</h2>
+  {% if providers.is_empty() %}
+  <p>{{ t.get("channels-no-providers") }}</p>
+  {% else %}
+  <p class="hint">{{ t.get("settings-providers-hint") }}</p>
+  <table class="table">
+    <thead><tr>
+      <th scope="col">{{ t.get("channels-provider") }}</th>
+      <th scope="col">{{ t.get("settings-provider-status") }}</th>
+    </tr></thead>
+    <tbody>
+    {% for provider in providers %}
+    <tr>
+      <th scope="row">{{ provider.label }}</th>
+      <td>
+        <span class="check-state check-{{ provider.state }}">{{ provider.state_label }}</span>
+        {% if let Some(time) = provider.checked %}<br><span class="hint">{{ t.with("settings-checked-at", "time", time) }}</span>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if can_test %}
+  <h3>{{ t.get("settings-test-title") }}</h3>
+  {% if let Some(message) = test_notice %}<p class="message notice" role="status">{{ message }}</p>{% endif %}
+  {% if let Some(message) = test_error %}<p class="message error" role="alert">{{ message }}</p>{% endif %}
+  <form method="post" action="/o/{{ membership.slug }}/settings/test" class="form">
+    <label for="f-test-provider">{{ t.get("channels-provider") }}</label>
+    <select id="f-test-provider" name="provider">
+      {% for option in test_providers %}
+      <option value="{{ option.kind }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+      {% endfor %}
+    </select>
+    <label for="f-test-receiver">{{ t.get("settings-receiver") }}</label>
+    <input id="f-test-receiver" name="receiver" type="text" maxlength="254" required value="{{ receiver }}">
+    <ul class="hint list">
+      {% for option in test_providers %}<li>{{ option.label }}: {{ option.hint }}</li>{% endfor %}
+    </ul>
+    <p class="hint">{{ t.get("settings-test-hint") }}</p>
+    <button type="submit" class="button">{{ t.get("settings-test-send") }}</button>
+  </form>
+  {% endif %}
+  {% endif %}
+</section>
+{% endblock %}

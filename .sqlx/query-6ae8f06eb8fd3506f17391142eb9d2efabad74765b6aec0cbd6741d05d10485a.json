@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.receiver AS \"receiver!\"\n                   FROM channels c CROSS JOIN LATERAL unnest(c.receivers) AS r(receiver)\n                   WHERE c.organization_id = $1 AND c.provider = $2\n                     AND CASE WHEN c.provider = 'email' THEN lower(btrim(r.receiver))\n                              ELSE btrim(r.receiver) END = $3\n                   ORDER BY c.id\n                   LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "receiver!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "6ae8f06eb8fd3506f17391142eb9d2efabad74765b6aec0cbd6741d05d10485a"
+}

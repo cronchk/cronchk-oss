@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.id, o.name,\n                  (SELECT count(*) FROM jobs j WHERE j.organization_id = o.id) AS \"jobs!\",\n                  (SELECT count(*) FROM memberships m WHERE m.organization_id = o.id) AS \"members!\"\n           FROM organizations o WHERE o.slug = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "jobs!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "members!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "a7abec614a3605fb7229b3d1c18195b648646574ffb42cbb5dac3f387336551d"
+}

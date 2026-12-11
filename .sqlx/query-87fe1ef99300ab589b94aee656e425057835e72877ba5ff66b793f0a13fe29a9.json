@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(failed_attempts), 0)::integer AS \"count!\"\n           FROM receiver_confirmations\n           WHERE provider = 'whatsapp' AND receiver = $1 AND failed_since > $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count!",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "87fe1ef99300ab589b94aee656e425057835e72877ba5ff66b793f0a13fe29a9"
+}

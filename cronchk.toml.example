@@ -1,0 +1,161 @@
+# cronchk configuration example.
+#
+# Copy this file to cronchk.toml and change the settings that you need. Each
+# setting here is a comment with its default value or, where the comment
+# says so, an example value: remove the `#` to set it.
+# An environment variable CRONCHK_<SETTING> overrides a top-level setting,
+# for example CRONCHK_DATABASE_URL. To keep a secret out of this file, add
+# `_env` to the name of a setting and give the name of an environment
+# variable, for example `database_url_env = "CRONCHK_DB"`.
+#
+# `cronchk check-config` reads the file and shows each error.
+
+# --- Required ---------------------------------------------------------------
+
+# The Postgres URL. A secret: it has the database password.
+# database_url = "postgres://cronchk:password@localhost:5432/cronchk"
+
+# The public URL of the install, with https. Alerts use it in their links,
+# and the session cookie is Secure only with https.
+# public_url = "https://cronchk.example.com"
+
+# The public URL of the ping API (an example value here; default: the
+# public_url). Set it when a reverse proxy serves the ping API on another
+# host than the webapp, such as api.cronchk.com. The API keys page shows it:
+# it is the server URL of `cronchk.sh init` (CRONCHK_URL).
+# api_url = "https://api.cronchk.example.com"
+
+# --- Server -----------------------------------------------------------------
+
+# The address and port of the HTTP server. Put a TLS reverse proxy in front
+# of the engine; then bind the engine to 127.0.0.1 or a private network. In
+# the Docker image, keep 0.0.0.0: docker-compose.yml binds the published
+# port to 127.0.0.1 of the host.
+# listen = "0.0.0.0:8080"
+
+# The IP addresses or networks of your reverse proxies (an example value
+# here; the default is none), as the engine sees
+# them. Only these proxies can give the client address (X-Forwarded-For) and
+# the request id (X-Request-Id). If you do not set it behind a proxy, all
+# clients share one rate limit. With Docker Compose, a proxy on the host
+# comes from the gateway of the Compose network (see
+# `docker network inspect cronchk_default`), not from 127.0.0.1.
+# trusted_proxies = ["127.0.0.1/32"]
+
+# --- Sign-up ----------------------------------------------------------------
+
+# `invite_only`: only people with an invitation can sign up. Make the first
+# user with `cronchk create-user`.
+# `open`: each person can sign up and make organizations.
+#
+# Open sign-up: the providers of this install (your bot token, your SMTP
+# account) send alerts to receivers that any user chooses. Limit this with
+# `allowed_providers` and `allowed_email_domains`. With `open`, an email
+# receiver must confirm (a link) before it gets alerts.
+# signup = "invite_only"
+
+# The terms of use and the privacy policy of the install (example values;
+# default: not set). The sign-up and invitation pages say that the person
+# accepts them, and the footer of each page links them.
+# terms_url = "https://cronchk.example.com/terms/"
+# privacy_url = "https://cronchk.example.com/privacy/"
+
+# The providers that organizations can use for their channels (an example
+# value). Each name needs a [providers.<name>] table below. Default: each
+# configured provider.
+# allowed_providers = ["telegram", "email"]
+
+# The domains of email receivers (an example value). Only the domain itself
+# matches: "example.com" does not allow "ops.example.com". Default: each
+# domain.
+# allowed_email_domains = ["example.com"]
+
+# --- Checker and pings --------------------------------------------------------
+
+# The time between two checker cycles, in seconds (1 to 10).
+# check_interval_seconds = 5
+
+# The ping limit each second, from 1 to 10000. It applies to each API key,
+# and also to all keys of one organization together. A ping above it gets
+# 429. An organization has at most 100 API keys.
+# rate_limit_per_second = 20
+
+# --- Limits for each organization ---------------------------------------------
+
+# The most jobs of one organization (1 to 100000). A ping for a new job
+# above the limit gets 429; the jobs that exist still take pings.
+# max_jobs_per_organization = 1000
+
+# The most open runs of one job (1 to 10000). A start that opens a new run
+# above the limit gets 429.
+# max_open_runs_per_job = 100
+
+# The most channels of one organization (1 to 1000). A new channel above the
+# limit gets a form error.
+# max_channels_per_organization = 50
+
+# The most deliveries that the alerts of one organization write in 24 hours
+# (1 to 100000). An alert above the limit writes no delivery: the alert log
+# shows "Not sent", and the engine logs one WARN line each hour.
+# max_deliveries_per_organization_per_day = 5000
+
+# The retention task deletes closed runs, alerts and deliveries that are
+# older than this number of days (1 to 3650), once each hour. Open runs and
+# open incidents stay.
+# retention_days = 90
+
+# --- Watchdog -----------------------------------------------------------------
+
+# The watchdog: a URL that the engine pings every minute while its checker
+# is current. A heartbeat service gets GET. The ping URL of another cronchk
+# install with the key in the path (https://<install>/api/v1/ping/ck_...)
+# gets a start and a success of the job "cronchk <host>", so that the other
+# install sends a Late alarm when the pings stop. The watchdog guide
+# (https://cronchk.com/docs/watchdog/, source in
+# website/content/docs/watchdog.md) has the steps. It holds a key: it is
+# never logged.
+# watchdog_url_env = "CRONCHK_WATCHDOG_URL"
+
+# --- Metrics and logs -----------------------------------------------------------
+
+# The metrics listener for Prometheus (off by default; an example value
+# here). Bind it to 127.0.0.1 or a private network: it has no TLS.
+# docker-compose.yml turns it on at 0.0.0.0:9464 with CRONCHK_METRICS_LISTEN,
+# which wins over this line: change it in .env (empty: off).
+# metrics_listen = "127.0.0.1:9464"
+
+# The bearer token of /metrics (32 visible characters or more). With
+# docker-compose.yml, put CRONCHK_METRICS_TOKEN in engine.env.
+# metrics_token_env = "CRONCHK_METRICS_TOKEN"
+
+# The log format on stderr: "text" or "json".
+# log_format = "text"
+
+# The log filter in the RUST_LOG syntax. RUST_LOG wins when it is set.
+# log_level = "info"
+
+# --- Provider checks --------------------------------------------------------
+
+# The time between two settings checks of each provider, in minutes
+# (1 to 10080). A change from ok to failed logs a WARN line.
+# provider_check_interval_minutes = 60
+
+
+# --- Providers ----------------------------------------------------------------
+
+# Keep the provider tables at the end of the file: in TOML, each setting
+# after a [table] line belongs to that table.
+
+# Telegram: a bot token from @BotFather.
+# [providers.telegram]
+# bot_token_env = "CRONCHK_TELEGRAM_TOKEN"
+
+# Email through SMTP. `tls`: "starttls" (default, port 587), "tls" (port 465)
+# or "none" (only for a local relay).
+# [providers.email]
+# smtp_host = "smtp.example.com"
+# smtp_port = 587
+# tls = "starttls"
+# username = "cronchk@example.com"
+# password_env = "CRONCHK_SMTP_PASSWORD"
+# from = "cronchk <cronchk@example.com>"

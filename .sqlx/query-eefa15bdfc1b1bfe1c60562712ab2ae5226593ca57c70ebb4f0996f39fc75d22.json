@@ -1,0 +1,59 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, name, status, paused, alarm_limit, recovery_notice,\n                expected_duration_seconds\n         FROM jobs WHERE organization_id = $1 AND id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "paused",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 4,
+        "name": "alarm_limit",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 5,
+        "name": "recovery_notice",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 6,
+        "name": "expected_duration_seconds",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "eefa15bdfc1b1bfe1c60562712ab2ae5226593ca57c70ebb4f0996f39fc75d22"
+}

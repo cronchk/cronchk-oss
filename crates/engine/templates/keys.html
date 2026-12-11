@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("keys-title") }} · {{ membership.name }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="hint"><a href="/o/{{ membership.slug }}">{{ membership.name }}</a></p>
+  <h1>{{ t.get("keys-title") }}</h1>
+  <p class="hint">{{ t.get("keys-ping-url") }} <code>{{ ping_url }}</code></p>
+  {% if let Some(key) = new_key %}
+  <p class="message notice" role="status">{{ t.get("keys-created") }}</p>
+  <p><code class="secret">{{ key }}</code></p>
+  <p>{{ t.get("keys-env-hint") }}</p>
+  <p><code class="secret env-lines">CRONCHK_URL={{ api_url }}
+CRONCHK_KEY={{ key }}</code></p>
+  {% endif %}
+  {% if let Some(message) = error %}<p class="message error" role="alert">{{ message }}</p>{% endif %}
+  {% if keys.is_empty() %}
+  <p>{{ t.get("keys-none") }}</p>
+  {% else %}
+  <table class="table">
+    <thead><tr>
+      <th>{{ t.get("form-name") }}</th><th>{{ t.get("keys-key") }}</th><th>{{ t.get("keys-created-at") }}</th>
+      <th>{{ t.get("keys-last-used") }}</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for key in keys %}
+    <tr>
+      <td>{{ key.name }}</td>
+      <td><code>{{ key.prefix }}…</code></td>
+      <td>{{ key.created }}</td>
+      <td>{% if let Some(time) = key.last_used %}{{ time }}{% else %}{{ t.get("keys-never") }}{% endif %}</td>
+      <td>
+        {% if let Some(time) = key.revoked %}
+        {{ t.with("keys-revoked-at", "time", time) }}
+        {% else %}
+        <form method="post" action="/o/{{ membership.slug }}/keys/{{ key.id }}/revoke" class="inline-form" data-confirm="{{ t.get("keys-revoke-confirm") }}">
+          <button type="submit" class="button">{{ t.get("keys-revoke") }}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+<section class="panel narrow">
+  <h2>{{ t.get("keys-new-title") }}</h2>
+  <form method="post" action="/o/{{ membership.slug }}/keys" class="form">
+    <label for="key-name">{{ t.get("form-name") }}</label>
+    <input id="key-name" name="name" type="text" maxlength="60" required value="{{ name }}">
+    <p class="hint">{{ t.get("keys-name-hint") }}</p>
+    <button type="submit" class="button primary">{{ t.get("keys-create") }}</button>
+  </form>
+</section>
+{% endblock %}

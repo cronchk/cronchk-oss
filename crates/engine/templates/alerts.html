@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("alerts-title") }} · {{ membership.name }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="hint"><a href="/o/{{ membership.slug }}">{{ membership.name }}</a></p>
+  <h1>{{ t.get("alerts-title") }}</h1>
+  {% if alerts.is_empty() %}
+  <p>{{ t.get("alerts-empty") }}</p>
+  {% else %}
+  <p class="hint">{{ size }}</p>
+  <div class="table-scroll">
+  <table class="jobs">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.get("alerts-col-time") }}</th>
+        <th scope="col">{{ t.get("alerts-col-kind") }}</th>
+        <th scope="col">{{ t.get("dashboard-col-job") }}</th>
+        <th scope="col">{{ t.get("job-col-run") }}</th>
+        <th scope="col">{{ t.get("alerts-col-deliveries") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for alert in alerts %}
+      <tr>
+        <td title="{{ alert.created_title }}">{{ alert.created }}</td>
+        <td><span class="status status-{{ alert.kind_class }}">{{ alert.kind }}</span></td>
+        <td>
+          {% if let Some(job_id) = alert.job_id %}<a href="/o/{{ membership.slug }}/jobs/{{ job_id }}">{{ alert.job_name }}</a>
+          {% else %}{{ alert.job_name }}{% if !alert.job_name.is_empty() %} <span class="hint">({{ t.get("alerts-job-deleted") }})</span>{% endif %}{% endif %}
+        </td>
+        <td>{% if !alert.run_id.is_empty() %}<code>{{ alert.run_id }}</code>{% endif %}</td>
+        <td>
+          {% if alert.deliveries.is_empty() %}<span class="hint">{{ alert.no_deliveries }}</span>{% else %}
+          <ul class="deliveries">
+            {% for delivery in alert.deliveries %}
+            <li>
+              <span class="status status-delivery-{{ delivery.status }}">{{ delivery.status_label }}</span>
+              {{ delivery.channel }} ({{ delivery.provider }}): <code>{{ delivery.receiver }}</code>
+              · {{ delivery.attempts }}
+              {% if !delivery.last_error.is_empty() %}<details><summary>{{ t.get("alerts-last-error") }}</summary><pre class="message-text">{{ delivery.last_error }}</pre></details>{% endif %}
+            </li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

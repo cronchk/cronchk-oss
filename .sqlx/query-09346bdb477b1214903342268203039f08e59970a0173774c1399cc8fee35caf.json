@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs SET recovery_notice = $2 WHERE id = $1 AND recovery_notice <> $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "09346bdb477b1214903342268203039f08e59970a0173774c1399cc8fee35caf"
+}

@@ -1,0 +1,4 @@
+{#- The link to the other language of the page. Set `translations` first. -#}
+{%- for other in translations %}{% if other.lang != lang %}
+<a class="lang" href="{{ other.permalink }}" hreflang="{{ other.lang }}" lang="{{ other.lang }}">{{ trans(key="language_name", lang=other.lang) }}</a>
+{%- endif %}{% endfor %}

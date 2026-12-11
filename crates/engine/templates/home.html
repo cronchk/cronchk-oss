@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("home-title") }}{% endblock %}
+{% block content %}
+{% if let Some(u) = user %}
+<section class="panel">
+  <h1>{{ t.with("home-hello", "name", u.name) }}</h1>
+  <h2>{{ t.get("home-organizations") }}</h2>
+  {% if organizations.is_empty() %}
+  <p>{{ t.get("home-no-organizations") }}</p>
+  {% else %}
+  <ul class="list">
+    {% for organization in organizations %}
+    <li><a href="/o/{{ organization.slug }}">{{ organization.name }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <p><a class="button" href="/organizations/new">{{ t.get("home-new-organization") }}</a></p>
+</section>
+{% else %}
+<section class="hero">
+  <h1>{{ t.get("home-title") }}</h1>
+  <p class="lead">{{ t.get("home-text") }}</p>
+  <p class="actions">
+    <a class="button primary" href="/login">{{ t.get("home-login") }}</a>
+    <a class="button" href="/signup">{{ t.get("home-signup") }}</a>
+  </p>
+</section>
+{% endif %}
+{% endblock %}

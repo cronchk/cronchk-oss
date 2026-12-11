@@ -1,0 +1,22 @@
+[package]
+name = "cronchk-loadtest"
+description = "The load test tool of cronchk (T23). It is not part of a release."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive", "env"] }
+# Plain HTTP on the Compose network: no TLS crate.
+reqwest = { version = "0.13", default-features = false }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "time"] }
+
+[dev-dependencies]
+# A paused clock for the timing tests.
+tokio = { version = "1", features = ["macros", "rt", "test-util", "time"] }
+
+[lints]
+workspace = true

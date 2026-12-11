@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT j.id FROM jobs j\n         WHERE j.organization_id = $1\n           AND j.id IN (SELECT jc.job_id FROM job_channels jc WHERE jc.channel_id = $2)\n         ORDER BY j.id\n         FOR UPDATE OF j",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "56b0af7e4eeaf8b0a394ab1a1728fbfa55333af80730fe042ee4061e15066159"
+}

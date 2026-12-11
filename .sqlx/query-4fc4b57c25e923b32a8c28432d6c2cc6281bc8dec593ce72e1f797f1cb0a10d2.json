@@ -1,0 +1,57 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH n AS (SELECT nextval(pg_get_serial_sequence('runs', 'id')) AS id)\n         INSERT INTO runs (id, organization_id, job_id, run_id, state, started_at,\n                           expected_duration_seconds, deadline, ended_at, end_reason,\n                           host, tags, message, exit_code, metadata)\n         SELECT n.id, $1, $2, COALESCE($3, $12 || n.id), $4, $11::timestamptz, 0,\n                $11::timestamptz, $11::timestamptz, $5, $6, $7, $8, $9, $10\n         FROM n\n         RETURNING id, run_id, state, deadline, ended_at",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "run_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "state",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "deadline",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 4,
+        "name": "ended_at",
+        "type_info": "Timestamptz"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "TextArray",
+        "Text",
+        "Int4",
+        "Jsonb",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "4fc4b57c25e923b32a8c28432d6c2cc6281bc8dec593ce72e1f797f1cb0a10d2"
+}

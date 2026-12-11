@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE runs SET\n             message = CASE WHEN $2 <> '' THEN $2 ELSE message END,\n             exit_code = COALESCE($3, exit_code),\n             metadata = COALESCE($4, metadata),\n             host = CASE WHEN $5 <> '' THEN $5 ELSE host END\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int4",
+        "Jsonb",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "149836a9de04aefaf7d73264f13e4cfb18c5133ae6ca170907acc0ab2144204e"
+}

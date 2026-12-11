@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE deliveries d\n             SET lease_until = NULL, attempts = d.attempts - 1\n             FROM unnest($1::bigint[], $2::int[]) AS r(id, attempt)\n             WHERE d.id = r.id AND d.attempts = r.attempt AND d.status = 'pending'\n               AND d.lease_until IS NOT NULL\n             RETURNING d.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Int4Array"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "973b579cd108aeebd8e34456abe20f47c9ced5b08f591aa60ffcc34657b890d9"
+}

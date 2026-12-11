@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM runs\n         WHERE job_id = $1\n           AND (id = $4\n                OR (ended_at IS NULL AND id <= $2)\n                OR (state = 'failed' AND incident_resolved_at IS NULL AND id < $3))\n         ORDER BY id\n         FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "23321b939af24c03734cd832fd2c28a5a416c18def4884bcd3a09527318b6c19"
+}

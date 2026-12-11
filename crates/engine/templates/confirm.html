@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("confirm-title") }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ t.get("confirm-title") }}</h1>
+  {% if invalid %}
+  <p class="message warning" role="status">{{ text }}</p>
+  {% else if confirmed %}
+  <p class="message notice" role="status">{{ text }}</p>
+  {% else %}
+  <p>{{ text }}</p>
+  <p class="hint">{{ t.get("confirm-hint") }}</p>
+  <form method="post" action="/confirm/{{ token }}" class="form">
+    <button type="submit" class="button primary">{{ t.get("confirm-button") }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

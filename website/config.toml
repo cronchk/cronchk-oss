@@ -1,0 +1,87 @@
+# The website of cronchk.com (T25), built with Zola: scripts/website.sh
+# (`make website`). Each page has an en-US file (`page.md`) and a pt-BR file
+# (`page.pt-BR.md`). The pages use no external resources: no CDN, no web
+# fonts, no analytics.
+base_url = "https://cronchk.com"
+title = "cronchk"
+description = "Open-source, self-hosted heartbeat monitor for scheduled jobs."
+default_language = "en-US"
+compile_sass = false
+build_search_index = false
+generate_feeds = false
+
+[markdown]
+insert_anchor_links = "none"
+
+[markdown.highlighting]
+style = "class"
+theme = "github-dark"
+
+[extra]
+source = "https://github.com/bbcoimbra/cronchk-oss"
+providers_source = "https://github.com/bbcoimbra/cronchk-providers-oss"
+
+# The text of the templates. Each key must also be in the pt-BR table.
+[translations]
+language_name = "English"
+description = "cronchk is an open-source, self-hosted heartbeat monitor for scheduled jobs. A job tells cronchk how long it can take, and cronchk sends an alarm when the job does not report a success in time."
+nav_docs = "Docs"
+nav_download = "Download cronchk.sh"
+nav_source = "Source code"
+skip = "Skip to the content"
+docs_title = "Documentation"
+docs_pages = "Pages"
+on_this_page = "On this page"
+edit_source = "The source of this page"
+footer_license = "cronchk is free software under the MIT license."
+footer_engine = "Engine"
+footer_providers = "Provider catalog"
+not_found_title = "Page not found"
+not_found_text = "This page does not exist."
+not_found_home = "Go to the home page"
+status_running = "Running"
+status_ok = "OK"
+status_late = "Late"
+status_failed = "Failed"
+status_paused = "Paused"
+dash_job = "Job"
+dash_status = "Status"
+dash_last_start = "Last start"
+dash_open = "Open runs"
+dash_duration = "Last duration"
+dash_recent = "Recent runs"
+dash_caption = "A preview of the dashboard of an organization, with example data."
+
+[languages.pt-BR]
+title = "cronchk"
+description = "Monitor de heartbeat de código aberto e auto-hospedado para jobs agendados."
+
+[languages.pt-BR.translations]
+language_name = "Português"
+description = "O cronchk é um monitor de heartbeat de código aberto e auto-hospedado para jobs agendados. Um job informa ao cronchk quanto tempo pode levar, e o cronchk envia um alarme quando o job não informa sucesso a tempo."
+nav_docs = "Documentação"
+nav_download = "Baixar o cronchk.sh"
+nav_source = "Código-fonte"
+skip = "Ir para o conteúdo"
+docs_title = "Documentação"
+docs_pages = "Páginas"
+on_this_page = "Nesta página"
+edit_source = "O código desta página"
+footer_license = "O cronchk é software livre sob a licença MIT."
+footer_engine = "Engine"
+footer_providers = "Catálogo de provedores"
+not_found_title = "Página não encontrada"
+not_found_text = "Esta página não existe."
+not_found_home = "Ir para a página inicial"
+status_running = "Em execução"
+status_ok = "OK"
+status_late = "Atrasado"
+status_failed = "Falhou"
+status_paused = "Pausado"
+dash_job = "Job"
+dash_status = "Status"
+dash_last_start = "Último início"
+dash_open = "Execuções abertas"
+dash_duration = "Última duração"
+dash_recent = "Execuções recentes"
+dash_caption = "Uma prévia do painel de uma organização, com dados de exemplo."

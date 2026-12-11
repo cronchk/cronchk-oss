@@ -1,0 +1,89 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.job_id, r.organization_id, r.run_id, r.state, r.started_at,\n                r.expected_duration_seconds, r.host, r.alarm_count,\n                j.name AS job_name, j.paused, j.alarm_limit\n         FROM runs r JOIN jobs j ON j.id = r.job_id\n         WHERE r.job_id = ANY($1)\n           AND ((r.state = 'running' AND r.deadline <= $2)\n                OR (r.state = 'late' AND r.ended_at IS NULL AND r.next_alarm_at <= $2\n                    AND NOT j.paused))\n         ORDER BY r.job_id, r.id\n         FOR UPDATE OF r",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "job_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "organization_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "run_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 4,
+        "name": "state",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "started_at",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 6,
+        "name": "expected_duration_seconds",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 7,
+        "name": "host",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "alarm_count",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 9,
+        "name": "job_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "paused",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 11,
+        "name": "alarm_limit",
+        "type_info": "Int4"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "bce96e739c9611f8bc52704cced4ea583a68c4f1bf4698505fe4771451fd65d7"
+}

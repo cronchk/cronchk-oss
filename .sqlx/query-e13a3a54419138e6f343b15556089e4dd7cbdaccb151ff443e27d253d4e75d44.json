@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM invitations\n         WHERE organization_id = $1\n           AND ((accepted_at IS NULL AND (email = $2 OR expires_at <= clock_timestamp()))\n                OR accepted_at <= clock_timestamp() - interval '30 days')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e13a3a54419138e6f343b15556089e4dd7cbdaccb151ff443e27d253d4e75d44"
+}

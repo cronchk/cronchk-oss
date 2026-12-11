@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO receiver_confirmations\n                 (organization_id, provider, receiver, token_hash, sent_at, expires_at)\n             VALUES ($1, $2, $3, $4, $5, $6)\n             ON CONFLICT (organization_id, provider, receiver) DO UPDATE\n             SET token_hash = EXCLUDED.token_hash, sent_at = EXCLUDED.sent_at,\n                 expires_at = EXCLUDED.expires_at\n             WHERE receiver_confirmations.confirmed_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text",
+        "Bytea",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cbaa2e8d78149ae4a6f20001ef619234f38fc2f172634ea58d12966421aed590"
+}

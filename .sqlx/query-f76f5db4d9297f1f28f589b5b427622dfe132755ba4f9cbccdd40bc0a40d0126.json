@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM receiver_confirmations\n                          WHERE organization_id = $1 AND provider = $2 AND receiver = $3\n                            AND confirmed_at IS NOT NULL) AS \"exists!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "exists!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f76f5db4d9297f1f28f589b5b427622dfe132755ba4f9cbccdd40bc0a40d0126"
+}

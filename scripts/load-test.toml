@@ -1,0 +1,9 @@
+# The settings of the load test install (scripts/load-test.sh, T23).
+# docker-compose.yml gives the database URL, the public URL and the metrics
+# address in the environment. The other settings keep their defaults
+# (check_interval_seconds = 5, log_level = "info"), as in a new install.
+
+# One API key and one organization send all pings: use the highest limit.
+rate_limit_per_second = 10000
+# The largest test has 100,000 jobs in one organization.
+max_jobs_per_organization = 100000

@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE receiver_confirmations SET unused_since = NULL\n                 WHERE (organization_id, provider, receiver) IN (\n                     SELECT rc.organization_id, rc.provider, rc.receiver\n                     FROM receiver_confirmations rc\n                     WHERE rc.unused_since IS NOT NULL\n                       AND EXISTS (\n                           SELECT 1 FROM channels c\n                           CROSS JOIN LATERAL unnest(c.receivers) AS u(receiver)\n                           WHERE c.organization_id = rc.organization_id\n                             AND c.provider = rc.provider\n                             AND CASE WHEN c.provider = 'email' THEN lower(btrim(u.receiver))\n                                      ELSE btrim(u.receiver) END = rc.receiver)\n                     LIMIT $1\n                     FOR UPDATE SKIP LOCKED)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "411409f747c7dc85a24c4e7a56766c7cbe4fcf9332d730dc4e7931143a9c9028"
+}

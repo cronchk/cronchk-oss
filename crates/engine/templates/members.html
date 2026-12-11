@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("members-title") }} · {{ membership.name }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="hint"><a href="/o/{{ membership.slug }}">{{ membership.name }}</a></p>
+  <h1>{{ t.get("members-title") }}</h1>
+  {% if let Some(message) = notice %}<p class="message notice" role="status">{{ message }}</p>{% endif %}
+  {% if let Some(link) = invitation_link %}
+  <p>{{ t.get("members-invitation-link") }}</p>
+  <p><code class="secret">{{ link }}</code></p>
+  {% endif %}
+  {% if let Some(message) = error %}<p class="message error" role="alert">{{ message }}</p>{% endif %}
+  <table class="table">
+    <thead><tr>
+      <th>{{ t.get("form-name") }}</th><th>{{ t.get("form-email") }}</th>
+      <th>{{ t.get("members-role") }}</th><th>{{ t.get("members-joined") }}</th><th></th>
+    </tr></thead>
+    <tbody>
+    {% for member in members %}
+    <tr>
+      <td>{{ member.name }}</td>
+      <td>{{ member.email }}</td>
+      <td>
+        {% if can_manage %}
+        <form method="post" action="/o/{{ membership.slug }}/members/{{ member.user_id }}/role" class="inline-form">
+          <select name="role" aria-label="{{ t.get("members-role") }}">
+            {% for (value, label) in roles %}
+            <option value="{{ value }}"{% if *value == member.role.as_str() %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="button">{{ t.get("members-change-role") }}</button>
+        </form>
+        {% else %}
+        {{ member.role_label }}
+        {% endif %}
+      </td>
+      <td>{{ member.joined }}</td>
+      <td>
+        {% if member.is_me %}
+        <form method="post" action="/o/{{ membership.slug }}/leave" class="inline-form" data-confirm="{{ t.get("members-leave-confirm") }}">
+          <button type="submit" class="button">{{ t.get("members-leave") }}</button>
+        </form>
+        {% else if can_manage %}
+        <form method="post" action="/o/{{ membership.slug }}/members/{{ member.user_id }}/remove" class="inline-form" data-confirm="{{ t.get("members-remove-confirm") }}">
+          <button type="submit" class="button">{{ t.get("members-remove") }}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% if can_invite %}
+<section class="panel">
+  <h2>{{ t.get("members-invite-title") }}</h2>
+  <form method="post" action="/o/{{ membership.slug }}/invitations" class="form">
+    <label for="invitation-email">{{ t.get("form-email") }}</label>
+    <input id="invitation-email" name="email" type="email" maxlength="254" required>
+    <label for="invitation-role">{{ t.get("members-role") }}</label>
+    <select id="invitation-role" name="role">
+      {% for (value, label) in invite_roles %}
+      <option value="{{ value }}">{{ label }}</option>
+      {% endfor %}
+    </select>
+    <p class="hint">{{ t.get("members-invite-hint") }}</p>
+    <button type="submit" class="button primary">{{ t.get("members-invite") }}</button>
+  </form>
+  {% if !invitations.is_empty() %}
+  <h3>{{ t.get("members-pending") }}</h3>
+  <table class="table">
+    <thead><tr><th>{{ t.get("form-email") }}</th><th>{{ t.get("members-role") }}</th><th>{{ t.get("members-expires") }}</th><th></th></tr></thead>
+    <tbody>
+    {% for invitation in invitations %}
+    <tr>
+      <td>{{ invitation.email }}</td>
+      <td>{{ invitation.role_label }}</td>
+      <td>{{ invitation.expires }}</td>
+      <td>
+        <form method="post" action="/o/{{ membership.slug }}/invitations/{{ invitation.id }}/revoke" class="inline-form">
+          <button type="submit" class="button">{{ t.get("members-revoke") }}</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

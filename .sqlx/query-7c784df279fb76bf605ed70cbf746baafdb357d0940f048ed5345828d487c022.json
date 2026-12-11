@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.kind AS \"kind!\", count(*) AS \"count!\",\n                  count(*) FILTER (WHERE NOT a.delivery_limited AND NOT EXISTS\n                      (SELECT 1 FROM deliveries d WHERE d.alert_id = a.id)) AS \"unrouted!\"\n           FROM alerts a\n           WHERE a.created_at > now() - interval '1 hour'\n           GROUP BY a.kind ORDER BY a.kind",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "count!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "unrouted!",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "7c784df279fb76bf605ed70cbf746baafdb357d0940f048ed5345828d487c022"
+}

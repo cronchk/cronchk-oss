@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }} · cronchk{% endblock title %}
+{% block description %}{{ section.description | default(value=trans(key="description", lang=lang)) }}{% endblock description %}
+{% block alternates %}{% set translations = section.translations %}{% include "partials/alternates.html" %}{% endblock alternates %}
+{% block language %}{% set translations = section.translations %}{% include "partials/language.html" %}{% endblock language %}
+
+{% block content %}
+<div class="wrap docs">
+  {% set current = section.permalink %}{% include "partials/docs-menu.html" %}
+  <article class="prose">
+    <h1>{{ section.title }}</h1>
+    {{ section.content | safe }}
+    <ul class="doc-list">
+      {%- for item in section.pages %}
+      <li><a href="{{ item.permalink }}">{{ item.title }}</a>{% if item.description %}: {{ item.description }}{% endif %}</li>
+      {%- endfor %}
+    </ul>
+  </article>
+</div>
+{% endblock content %}

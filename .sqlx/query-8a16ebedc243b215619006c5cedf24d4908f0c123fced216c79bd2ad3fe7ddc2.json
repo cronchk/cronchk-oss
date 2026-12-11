@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH clock AS (SELECT clock_timestamp() AS now)\n           SELECT a.id, a.kind, a.alarm_number, a.job_id, a.details, a.delivery_limited,\n                  trunc(EXTRACT(EPOCH FROM (clock.now - a.created_at)))::bigint AS \"created_ago!\",\n                  to_char(a.created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')\n                      AS \"created_utc!\"\n           FROM alerts a CROSS JOIN clock\n           WHERE a.organization_id = $1\n           ORDER BY a.id DESC\n           LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "alarm_number",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 3,
+        "name": "job_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 4,
+        "name": "details",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 5,
+        "name": "delivery_limited",
+        "type_info": "Bool"
+      },
+      {
+        "ordinal": 6,
+        "name": "created_ago!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "created_utc!",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "8a16ebedc243b215619006c5cedf24d4908f0c123fced216c79bd2ad3fe7ddc2"
+}

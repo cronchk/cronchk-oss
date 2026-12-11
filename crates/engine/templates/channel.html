@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("channels-edit-title") }} · {{ membership.name }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <p class="hint"><a href="/o/{{ membership.slug }}/channels">{{ t.get("channels-title") }}</a></p>
+  <h1>{{ t.get("channels-edit-title") }}</h1>
+  {% if let Some(message) = error %}<p class="message error" role="alert">{{ message }}</p>{% endif %}
+  {% if let Some(message) = missing_provider %}<p class="message warning" role="status">{{ message }}</p>{% endif %}
+  {% if providers.is_empty() %}
+  <p>{{ t.get("channels-no-providers") }}</p>
+  {% else %}
+  <form method="post" action="/o/{{ membership.slug }}/channels/{{ channel_id }}" class="form">
+    {% include "channel_fields.html" %}
+    <button type="submit" class="button primary">{{ t.get("channels-save") }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

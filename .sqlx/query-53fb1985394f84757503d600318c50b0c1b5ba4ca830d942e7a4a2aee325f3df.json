@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM runs WHERE id IN (\n                     SELECT r.id FROM runs r\n                     WHERE r.ended_at < $1\n                       AND NOT (r.state = 'failed' AND r.incident_resolved_at IS NULL)\n                       AND greatest(r.ended_at, r.incident_resolved_at) < $1\n                       AND (r.state = 'removed'\n                            OR EXISTS (SELECT 1 FROM runs newer\n                                       WHERE newer.job_id = r.job_id AND newer.id > r.id\n                                         AND newer.ended_at IS NOT NULL\n                                         AND newer.state <> 'removed'))\n                     LIMIT $2\n                     FOR UPDATE SKIP LOCKED)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "53fb1985394f84757503d600318c50b0c1b5ba4ca830d942e7a4a2aee325f3df"
+}

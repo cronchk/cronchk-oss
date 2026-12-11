@@ -1,0 +1,18 @@
+    <label for="f-channel-name">{{ t.get("form-name") }}</label>
+    <input id="f-channel-name" name="name" type="text" maxlength="60" required value="{{ form.name }}">
+    <label for="f-channel-provider">{{ t.get("channels-provider") }}</label>
+    <select id="f-channel-provider" name="provider">
+      {% for option in providers %}
+      <option value="{{ option.kind }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+      {% endfor %}
+    </select>
+    <label for="f-channel-receivers">{{ t.get("channels-receivers") }}</label>
+    <textarea id="f-channel-receivers" name="receivers" rows="4" required>{{ form.receivers }}</textarea>
+    <p class="hint">{{ t.get("channels-receivers-hint") }}</p>
+    <ul class="hint list">
+      {% for option in providers %}<li>{{ option.label }}: {{ option.hint }}</li>{% endfor %}
+    </ul>
+    <label class="check"><input type="checkbox" name="is_default" value="on"{% if form.is_default %} checked{% endif %}> {{ t.get("channels-default-label") }}</label>
+    <p class="hint">{{ t.get("channels-default-hint") }}</p>
+    <label class="check"><input type="checkbox" name="enabled" value="on"{% if form.enabled %} checked{% endif %}> {{ t.get("channels-enabled-label") }}</label>
+    <p class="hint">{{ t.get("channels-enabled-hint") }}</p>

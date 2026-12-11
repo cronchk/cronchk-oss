@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO deliveries (organization_id, alert_id, channel_id, channel_name,\n                                 provider, receiver, next_attempt_at, created_at)\n         SELECT organization_id, $1, id, name, provider, receiver, $3, $3\n         FROM (SELECT DISTINCT ON (c.provider, r.receiver_key)\n                      c.organization_id, c.id, c.name, c.provider, r.receiver, r.position\n               FROM channels c\n               CROSS JOIN LATERAL (\n                   SELECT receiver, position,\n                          CASE WHEN c.provider = 'email' THEN lower(btrim(receiver))\n                               ELSE btrim(receiver) END AS receiver_key\n                   FROM unnest(c.receivers) WITH ORDINALITY AS u(receiver, position)\n               ) AS r\n               WHERE c.organization_id = $2 AND c.id = ANY($4)\n               ORDER BY c.provider, r.receiver_key, c.id, r.position) AS routed\n         ORDER BY id, position",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Timestamptz",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8aeb30a8ac809a3ce77b450f087d0523c68b9c50d07e24ad195acff3853bc8f9"
+}

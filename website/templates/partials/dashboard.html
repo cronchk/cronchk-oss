@@ -1,0 +1,43 @@
+{#- A preview of the dashboard of the webapp, with the example data of the
+    home page (`dash_counts` and `dash_rows`). It uses the status colors of
+    the webapp. -#}
+<figure class="dashboard">
+  <div class="dash-frame">
+    <ul class="dash-counts">
+      {%- for count in x.dash_counts %}
+      <li class="status-{{ count.status }}"><strong>{{ count.count }}</strong> {{ trans(key="status_" ~ count.status, lang=lang) }}</li>
+      {%- endfor %}
+    </ul>
+    <div class="dash-scroll">
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ trans(key="dash_job", lang=lang) }}</th>
+            <th scope="col">{{ trans(key="dash_status", lang=lang) }}</th>
+            <th scope="col">{{ trans(key="dash_last_start", lang=lang) }}</th>
+            <th scope="col">{{ trans(key="dash_open", lang=lang) }}</th>
+            <th scope="col">{{ trans(key="dash_duration", lang=lang) }}</th>
+            <th scope="col">{{ trans(key="dash_recent", lang=lang) }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for row in x.dash_rows %}
+          <tr>
+            <td class="dash-job">{{ row.job }}</td>
+            <td><span class="pill status-{{ row.status }}">{{ trans(key="status_" ~ row.status, lang=lang) }}</span></td>
+            <td>{{ row.last_start }}</td>
+            <td class="dash-open{% if row.status == "late" %} is-late{% endif %}">{{ row.open }}</td>
+            <td>{{ row.duration }}</td>
+            <td>
+              <span class="runs">
+                {%- for run in row.recent %}<span class="run status-{{ run }}" title="{{ trans(key="status_" ~ run, lang=lang) }}"></span>{% endfor -%}
+              </span>
+            </td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <figcaption>{{ trans(key="dash_caption", lang=lang) }}</figcaption>
+</figure>

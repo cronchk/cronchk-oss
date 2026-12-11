@@ -1,0 +1,85 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE pending_organizations(organization_id) AS (\n                   (SELECT organization_id FROM deliveries\n                    WHERE status = 'pending' AND provider = $2\n                    ORDER BY organization_id\n                    LIMIT 1)\n                   UNION ALL\n                   SELECT (SELECT d.organization_id FROM deliveries d\n                           WHERE d.status = 'pending' AND d.provider = $2\n                             AND d.organization_id > o.organization_id\n                           ORDER BY d.organization_id\n                           LIMIT 1)\n                   FROM pending_organizations o\n                   WHERE o.organization_id IS NOT NULL\n               ),\n               candidates AS (\n                   SELECT first.id, first.next_attempt_at, in_flight.count + first.rank AS place\n                   FROM pending_organizations o\n                   CROSS JOIN LATERAL (\n                       SELECT count(*) AS count FROM deliveries l\n                       WHERE l.status = 'pending' AND l.provider = $2\n                         AND l.organization_id = o.organization_id\n                         AND l.lease_until IS NOT NULL AND l.lease_until > now()\n                   ) in_flight\n                   CROSS JOIN LATERAL (\n                       SELECT f.id, f.next_attempt_at,\n                              row_number() OVER (ORDER BY f.next_attempt_at, f.id) AS rank\n                       FROM (SELECT id, next_attempt_at FROM deliveries\n                             WHERE status = 'pending' AND provider = $2\n                               AND organization_id = o.organization_id\n                               AND next_attempt_at <= now()\n                               AND (lease_until IS NULL OR lease_until <= now())\n                             ORDER BY next_attempt_at, id\n                             LIMIT $1::bigint * $4::bigint) f\n                   ) first\n                   WHERE o.organization_id IS NOT NULL\n               ),\n               claimed AS (\n                   UPDATE deliveries d\n                   SET lease_until = now() + $3::bigint * interval '1 second',\n                       attempts = d.attempts + 1\n                   FROM (SELECT free.id\n                         FROM deliveries free\n                         JOIN candidates c ON c.id = free.id\n                         WHERE free.status = 'pending' AND free.next_attempt_at <= now()\n                           AND (free.lease_until IS NULL OR free.lease_until <= now())\n                         ORDER BY c.place, c.next_attempt_at, c.id\n                         LIMIT $1\n                         FOR UPDATE OF free SKIP LOCKED) due\n                   WHERE d.id = due.id\n                   RETURNING d.id, d.alert_id, d.organization_id, d.provider, d.receiver,\n                             d.attempts\n               )\n               SELECT c.id AS \"id!\", c.provider AS \"provider!\", c.receiver AS \"receiver!\",\n                      c.attempts AS \"attempts!\", a.kind, a.details, a.job_id,\n                      o.name AS organization_name, o.language, o.slug,\n                      EXISTS (SELECT 1 FROM receiver_confirmations rc\n                              WHERE rc.organization_id = c.organization_id\n                                AND rc.provider = c.provider\n                                AND rc.receiver = CASE WHEN c.provider = 'email'\n                                                       THEN lower(btrim(c.receiver))\n                                                       ELSE btrim(c.receiver) END\n                                AND rc.confirmed_at IS NOT NULL) AS \"confirmed!\"\n               FROM claimed c\n               JOIN alerts a ON a.organization_id = c.organization_id AND a.id = c.alert_id\n               JOIN organizations o ON o.id = c.organization_id\n               ORDER BY c.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "provider!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "receiver!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 3,
+        "name": "attempts!",
+        "type_info": "Int4"
+      },
+      {
+        "ordinal": 4,
+        "name": "kind",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "details",
+        "type_info": "Jsonb"
+      },
+      {
+        "ordinal": 6,
+        "name": "job_id",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "organization_name",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 8,
+        "name": "language",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 9,
+        "name": "slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 10,
+        "name": "confirmed!",
+        "type_info": "Bool"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "9faa9e72fb7855d1da0217783506768f3dadc51107aba4727e23ffe36869879b"
+}

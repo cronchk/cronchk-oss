@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE receiver_confirmations SET confirmed_at = $3\n             WHERE organization_id = $1 AND provider = 'email' AND receiver = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6214e69e39a30cb86c7731d245e905d1eb945012c9ff3820b45d55639920d846"
+}

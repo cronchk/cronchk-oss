@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs SET alarm_limit = $2 WHERE id = $1 AND alarm_limit <> $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fc402a68feb9c618c04b677167f8174859ccfc32db31c4b382739b7b7c935401"
+}

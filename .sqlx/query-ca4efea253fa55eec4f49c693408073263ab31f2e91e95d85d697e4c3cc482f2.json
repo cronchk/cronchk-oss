@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO jobs (organization_id, name) VALUES ($1, $2)\n             ON CONFLICT (organization_id, name) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ca4efea253fa55eec4f49c693408073263ab31f2e91e95d85d697e4c3cc482f2"
+}

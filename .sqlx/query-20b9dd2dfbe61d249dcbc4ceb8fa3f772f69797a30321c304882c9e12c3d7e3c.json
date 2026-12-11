@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT now() AS \"db_now!\",\n                  (SELECT count(*) FROM runs\n                   WHERE state = 'running' AND deadline <= now()) AS \"due_deadline!\",\n                  (SELECT count(*) FROM runs\n                   WHERE state = 'late' AND ended_at IS NULL AND next_alarm_at <= now())\n                      AS \"due_repeat!\",\n                  COALESCE(GREATEST(0, EXTRACT(EPOCH FROM now() -\n                      (SELECT min(deadline) FROM runs WHERE state = 'running')))::float8, 0)\n                      AS \"deadline_lag!\",\n                  COALESCE(GREATEST(0, EXTRACT(EPOCH FROM now() -\n                      (SELECT min(next_alarm_at) FROM runs\n                       WHERE state = 'late' AND ended_at IS NULL)))::float8, 0)\n                      AS \"repeat_lag!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "db_now!",
+        "type_info": "Timestamptz"
+      },
+      {
+        "ordinal": 1,
+        "name": "due_deadline!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 2,
+        "name": "due_repeat!",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 3,
+        "name": "deadline_lag!",
+        "type_info": "Float8"
+      },
+      {
+        "ordinal": 4,
+        "name": "repeat_lag!",
+        "type_info": "Float8"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "20b9dd2dfbe61d249dcbc4ceb8fa3f772f69797a30321c304882c9e12c3d7e3c"
+}

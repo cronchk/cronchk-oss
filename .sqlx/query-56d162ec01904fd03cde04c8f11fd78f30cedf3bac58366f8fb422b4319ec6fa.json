@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.id FROM organizations o\n         WHERE o.id IN (\n             SELECT rc.organization_id FROM receiver_confirmations rc\n             WHERE (rc.failed_since IS NULL OR rc.failed_since <= $2)\n               AND ((rc.confirmed_at IS NULL AND coalesce(rc.expires_at, rc.created_at) < $1)\n                    OR rc.unused_since < $1))\n         ORDER BY o.id\n         LIMIT $3\n         FOR SHARE OF o SKIP LOCKED",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Timestamptz",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "56d162ec01904fd03cde04c8f11fd78f30cedf3bac58366f8fb422b4319ec6fa"
+}

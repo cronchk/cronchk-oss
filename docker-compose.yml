@@ -1,0 +1,71 @@
+# An install of cronchk: the engine and Postgres. See README.md, "Install".
+#
+# Put the settings in a file `.env` next to this file:
+#   POSTGRES_PASSWORD=<openssl rand -hex 32>
+#   CRONCHK_PUBLIC_URL=https://cronchk.example.com
+#   CRONCHK_CONFIG_FILE=./cronchk.toml
+# The password goes into a URL: use only letters and digits (hex is good).
+# Copy cronchk.toml.example to cronchk.toml for your configuration. The
+# engine runs as user 65532: the file must be readable by it (mode 644). Keep
+# secrets in the environment with the `_env` settings, not in the file.
+# The engine port is bound to 127.0.0.1: put a TLS reverse proxy in front of
+# it (see README.md, "Install with Docker Compose").
+name: cronchk
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cronchk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: cronchk
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cronchk -d cronchk"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+    restart: unless-stopped
+
+  engine:
+    build: .
+    image: ${CRONCHK_IMAGE:-cronchk:local}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      CRONCHK_CONFIG: /etc/cronchk/cronchk.toml
+      CRONCHK_DATABASE_URL: postgres://cronchk:${POSTGRES_PASSWORD}@postgres:5432/cronchk
+      CRONCHK_PUBLIC_URL: ${CRONCHK_PUBLIC_URL:?set CRONCHK_PUBLIC_URL in .env}
+      # The metrics listener: other containers of this project can scrape
+      # http://engine:9464/metrics. The port is not published. This variable
+      # wins over `metrics_listen` of the file: set CRONCHK_METRICS_LISTEN=
+      # (empty) in .env to turn the listener off, or another address.
+      CRONCHK_METRICS_LISTEN: ${CRONCHK_METRICS_LISTEN-0.0.0.0:9464}
+    # The other variables of the engine, such as provider tokens and
+    # CRONCHK_METRICS_TOKEN: put them in engine.env (one NAME=value on each
+    # line). A variable that is not in the file is not set.
+    env_file:
+      - path: ${CRONCHK_ENGINE_ENV_FILE:-./engine.env}
+        required: false
+    volumes:
+      # All settings of the example file are comments: the environment
+      # above gives the required ones.
+      - ${CRONCHK_CONFIG_FILE:-./cronchk.toml.example}:/etc/cronchk/cronchk.toml:ro
+    ports:
+      - "127.0.0.1:${CRONCHK_PORT:-8080}:8080"
+    # The engine stops in at most 30 s after SIGTERM.
+    stop_grace_period: 30s
+    healthcheck:
+      # The image has no shell and no curl.
+      test: ["CMD", "/cronchk", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  postgres-data:

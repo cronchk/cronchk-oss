@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}{{ membership.name }}{% endblock %}
+{% block head %}<noscript><meta http-equiv="refresh" content="{{ refresh_seconds }}"></noscript>{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="hint"><a href="/">{{ t.get("org-all") }}</a></p>
+  <h1>{{ membership.name }}</h1>
+  <p>{{ t.with("org-your-role", "role", role) }}</p>
+  <nav class="subnav">
+    <a href="/o/{{ membership.slug }}/alerts">{{ t.get("alerts-title") }}</a>
+    <a href="/o/{{ membership.slug }}/channels">{{ t.get("channels-title") }}</a>
+    <a href="/o/{{ membership.slug }}/members">{{ t.get("members-title") }}</a>
+    {% if membership.role.can_manage_keys() %}
+    <a href="/o/{{ membership.slug }}/keys">{{ t.get("keys-title") }}</a>
+    {% endif %}
+    <a href="/o/{{ membership.slug }}/settings">{{ t.get("settings-title") }}</a>
+  </nav>
+</section>
+<section class="panel" id="dashboard" data-refresh="{{ refresh_seconds }}">
+  <ul class="status-counts">
+    {% for count in counts %}
+    <li class="count count-{{ count.status }}"><span class="count-number">{{ count.count }}</span> {{ count.label }}</li>
+    {% endfor %}
+  </ul>
+  <p class="hint">{{ total }} · {{ refresh_hint }}</p>
+  <p class="message error stale-notice" hidden>{{ t.get("dashboard-stale") }}</p>
+  {% if jobs.is_empty() %}
+  <p>{{ t.get("dashboard-empty") }}</p>
+  {% if membership.role.can_manage_keys() %}
+  <p><a href="/o/{{ membership.slug }}/keys">{{ t.get("dashboard-empty-keys") }}</a></p>
+  <p class="hint">{{ t.get("dashboard-ping-url") }} <code>{{ ping_url }}</code></p>
+  {% endif %}
+  {% else %}
+  <div class="table-scroll">
+  <table class="jobs">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.get("dashboard-col-job") }}</th>
+        <th scope="col">{{ t.get("dashboard-col-status") }}</th>
+        <th scope="col">{{ t.get("dashboard-col-last-start") }}</th>
+        <th scope="col">{{ t.get("dashboard-col-deadline") }}</th>
+        <th scope="col">{{ t.get("dashboard-col-duration") }}</th>
+        <th scope="col">{{ t.get("dashboard-col-recent") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr class="job-row job-{{ job.status }}">
+        <th scope="row"><a href="/o/{{ membership.slug }}/jobs/{{ job.id }}">{{ job.name }}</a></th>
+        <td><span class="status status-{{ job.status }}">{{ job.status_label }}</span></td>
+        <td{% if !job.last_start_title.is_empty() %} title="{{ job.last_start_title }}"{% endif %}>{{ job.last_start }}</td>
+        <td>
+          {% if job.open_runs.is_empty() %}—{% else %}
+          <ul class="open-runs">
+            {% for run in job.open_runs %}
+            <li class="{{ run.class }}" title="{{ run.title }}"><code>{{ run.run_id }}</code> {{ run.text }}</li>
+            {% endfor %}
+            {% if let Some(more) = job.more_open %}<li class="more">{{ more }}</li>{% endif %}
+          </ul>
+          {% endif %}
+        </td>
+        <td>{{ job.last_duration }}</td>
+        <td>
+          {% if job.recent.is_empty() %}—{% else %}
+          <span class="run-strip" role="img" aria-label="{{ job.recent_label }}">
+            {% for run in job.recent %}<span class="run-cell run-{{ run.state }}" title="{{ run.label }}"></span>{% endfor %}
+          </span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if let Some(hidden) = hidden %}<p class="hint">{{ hidden }}</p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

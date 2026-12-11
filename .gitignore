@@ -1,0 +1,21 @@
+# Build output
+/target/
+
+# The provider catalog is a separate git repository. Clone it here.
+/providers/
+
+# Local configuration and secrets
+/cronchk.toml
+*.local.toml
+.env
+.env.*
+!.env.example
+
+# Git worktrees of Claude Code agents.
+/.claude/worktrees/
+# The secrets of the engine for docker-compose.yml.
+/engine.env
+# The release builds (make release).
+/dist/
+# The output of `zola serve` and `zola build` in website/ (scripts/website.sh writes to target/).
+/website/public/

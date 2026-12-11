@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.id FROM channels c\n                 WHERE c.organization_id = $1 AND c.id = ANY($3) AND c.enabled\n                   AND CASE\n                           WHEN EXISTS (SELECT 1 FROM job_channels jc WHERE jc.job_id = $2)\n                               THEN c.id IN (SELECT jc.channel_id FROM job_channels jc\n                                             WHERE jc.job_id = $2)\n                           ELSE c.is_default\n                       END\n                 ORDER BY c.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ed031ee8845e6a4dbca0adcdaed9044baabfebc3b090687e605a9fdaeadc780f"
+}

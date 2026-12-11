@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("login-title") }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ t.get("login-title") }}</h1>
+  {% if let Some(message) = error %}<p class="message error" role="alert">{{ message }}</p>{% endif %}
+  <form method="post" action="/login" class="form">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label for="email">{{ t.get("form-email") }}</label>
+    <input id="email" name="email" type="email" maxlength="254" required value="{{ email }}" autocomplete="email">
+    <label for="password">{{ t.get("form-password") }}</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+    <button type="submit" class="button primary">{{ t.get("login-submit") }}</button>
+  </form>
+  <p class="hint"><a href="/signup">{{ t.get("login-no-account") }}</a></p>
+</section>
+{% endblock %}

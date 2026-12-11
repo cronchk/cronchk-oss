@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE runs SET next_alarm_at =\n                 last_alarm_at + GREATEST(expected_duration_seconds, $3) * interval '1 second'\n             WHERE job_id = $1 AND state = 'late' AND ended_at IS NULL\n               AND alarm_count > 0 AND alarm_count < $2 AND next_alarm_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c8e485bdcda84b334ff3c1c6a181048bbfa9f175c7dcb6f7c0b5e316d7b65503"
+}

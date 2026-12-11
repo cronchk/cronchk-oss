@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE deliveries\n                       SET status = 'sent', sent_at = clock_timestamp(), lease_until = NULL,\n                           last_error = ''\n                       WHERE id = $1 AND attempts = $2 AND status = 'pending'\n                       RETURNING EXTRACT(EPOCH FROM sent_at - created_at)::float8 AS \"delay!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "delay!",
+        "type_info": "Float8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "40da68bae7b244ac086e801906da320f393f3b15dc710d52715123b8a9182bc1"
+}

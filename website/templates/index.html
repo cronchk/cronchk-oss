@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}{{ section.title }}{% endblock title %}
+{% block description %}{{ section.description }}{% endblock description %}
+{% block alternates %}{% set translations = section.translations %}{% include "partials/alternates.html" %}{% endblock alternates %}
+{% block language %}{% set translations = section.translations %}{% include "partials/language.html" %}{% endblock language %}
+
+{% block content %}
+{%- set x = section.extra %}
+{%- set install_url = get_url(path="@/docs/install.md", lang=lang) %}
+<section class="hero">
+  <div class="wrap hero-row">
+    <div>
+      <h1>{{ x.hero_title }}</h1>
+      <p class="lead">{{ x.hero_text }}</p>
+      <p class="actions">
+        <a class="button" href="{{ install_url }}">{{ x.hero_install }}</a>
+        <a class="button ghost" href="{{ get_url(path="@/docs/_index.md", lang=lang) }}">{{ x.hero_docs }}</a>
+      </p>
+    </div>
+    <pre class="terminal"><code>{{ x.hero_code }}</code></pre>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="how-it-works">{{ x.how_title }}</h2>
+    <ol class="steps">
+      {%- for step in x.how %}
+      <li><h3>{{ step.title }}</h3><p>{{ step.text | markdown(inline=true) | safe }}</p></li>
+      {%- endfor %}
+    </ol>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="dashboard">{{ x.dash_title }}</h2>
+    <p class="lead">{{ x.dash_text }}</p>
+    {% include "partials/dashboard.html" %}
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="features">{{ x.features_title }}</h2>
+    <ul class="grid">
+      {%- for feature in x.features %}
+      <li class="card"><h3>{{ feature.title }}</h3><p>{{ feature.text | markdown(inline=true) | safe }}</p></li>
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="providers">{{ x.providers_title }}</h2>
+    <p class="lead">{{ x.providers_text }}</p>
+    <ul class="grid two">
+      {%- for provider in x.providers %}
+      <li class="card"><h3>{{ provider.name }}</h3><p>{{ provider.text }}</p></li>
+      {%- endfor %}
+    </ul>
+    <p><a href="{{ get_url(path="@/docs/providers.md", lang=lang) }}">{{ x.providers_more }}</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="cronchk-sh">{{ x.examples_title }}</h2>
+    <p class="lead">{{ x.examples_text | markdown(inline=true) | safe }}</p>
+    {%- for example in x.examples %}
+    <h3>{{ example.title }}</h3>
+    <pre class="terminal"><code>{{ example.code }}</code></pre>
+    {%- endfor %}
+    <p><a href="{{ get_url(path="@/docs/cronchk-sh.md", lang=lang) }}">{{ x.examples_more }}</a></p>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2 id="install">{{ x.install_title }}</h2>
+    <p class="lead">{{ x.install_text }}</p>
+    <pre class="terminal"><code>{{ x.install_code }}</code></pre>
+    <p><a href="{{ install_url }}">{{ x.install_more }}</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2 id="faq">{{ x.faq_title }}</h2>
+    <dl class="faq">
+      {%- for item in x.faq %}
+      <dt>{{ item.q }}</dt>
+      <dd>{{ item.a | markdown | safe }}</dd>
+      {%- endfor %}
+    </dl>
+  </div>
+</section>
+{% endblock content %}

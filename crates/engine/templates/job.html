@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}{{ name }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="hint"><a href="/o/{{ membership.slug }}">{{ membership.name }}</a></p>
+  <h1>{{ name }} <span class="status status-{{ status }}">{{ status_label }}</span></h1>
+  <ul class="facts">
+    <li>{{ t.get("job-expected") }}: {{ expected }}</li>
+    <li>{{ t.get("job-alarm-limit") }}: {{ alarm_limit }}</li>
+    <li>{{ t.get("job-recovery-notice") }}: {% if recovery_notice %}{{ t.get("job-yes") }}{% else %}{{ t.get("job-no") }}{% endif %}</li>
+  </ul>
+  {% if can_manage %}
+  <div class="job-actions">
+    {% if paused %}
+    <form method="post" action="/o/{{ membership.slug }}/jobs/{{ job_id }}/resume" class="inline-form">
+      <button type="submit" class="button">{{ t.get("job-resume") }}</button>
+    </form>
+    {% else %}
+    <form method="post" action="/o/{{ membership.slug }}/jobs/{{ job_id }}/pause" class="inline-form">
+      <button type="submit" class="button">{{ t.get("job-pause") }}</button>
+    </form>
+    {% endif %}
+    <form method="post" action="/o/{{ membership.slug }}/jobs/{{ job_id }}/delete" class="inline-form" data-confirm="{{ t.get("job-delete-confirm") }}">
+      <button type="submit" class="button danger">{{ t.get("job-delete") }}</button>
+    </form>
+  </div>
+  <form method="post" action="/o/{{ membership.slug }}/jobs/{{ job_id }}/settings" class="form">
+    <label for="alarm-limit">{{ t.get("job-alarm-limit") }}</label>
+    <select id="alarm-limit" name="alarm_limit">
+      {% for limit in alarm_limits %}
+      <option value="{{ limit }}"{% if *limit == alarm_limit %} selected{% endif %}>{{ limit }}</option>
+      {% endfor %}
+    </select>
+    <p class="hint">{{ t.get("job-alarm-limit-hint") }}</p>
+    <label class="checkbox"><input type="checkbox" name="recovery_notice" value="on"{% if recovery_notice %} checked{% endif %}> {{ t.get("job-recovery-notice") }}</label>
+    <p class="hint">{{ t.get("job-recovery-notice-hint") }}</p>
+    <button type="submit" class="button primary">{{ t.get("job-save") }}</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>{{ t.get("job-channels") }}</h2>
+  {% if let Some(notice) = notice %}<p class="message error">{{ notice }}</p>{% endif %}
+  {% if channels_all_off %}<p class="message error">{{ t.get("job-channels-all-off") }}</p>{% endif %}
+  {% if channels.is_empty() %}
+  <p>{{ t.get("job-channels-none") }}</p>
+  {% if can_route %}<p><a href="/o/{{ membership.slug }}/channels">{{ t.get("job-channels-create") }}</a></p>{% endif %}
+  {% else %}
+  <p class="hint">{% if default_channels.is_empty() %}{{ t.get("job-channels-hint-no-default") }}{% else %}{{ t.with("job-channels-hint", "channels", default_channels) }}{% endif %}</p>
+  <form method="post" action="/o/{{ membership.slug }}/jobs/{{ job_id }}/channels" class="form">
+    <fieldset class="channel-choices"{% if !can_route %} disabled{% endif %}>
+      <legend class="visually-hidden">{{ t.get("job-channels") }}</legend>
+      {% for channel in channels %}
+      <label class="checkbox"><input type="checkbox" name="channel" value="{{ channel.id }}"{% if channel.selected %} checked{% endif %}> {{ channel.name }} <span class="hint">({{ channel.provider }}{% if channel.is_default %}, {{ t.get("job-channel-default") }}{% endif %}{% if !channel.enabled %}, {{ t.get("job-channel-off") }}{% endif %})</span></label>
+      {% endfor %}
+    </fieldset>
+    {% if can_route %}<button type="submit" class="button primary">{{ t.get("job-channels-save") }}</button>{% endif %}
+  </form>
+  {% endif %}
+</section>
+
+{% if !open_runs.is_empty() %}
+<section class="panel">
+  <h2>{{ t.get("job-open-runs") }}</h2>
+  <div class="table-scroll">
+  <table class="jobs">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.get("job-col-run") }}</th>
+        <th scope="col">{{ t.get("dashboard-col-status") }}</th>
+        <th scope="col">{{ t.get("job-col-started") }}</th>
+        <th scope="col">{{ t.get("job-col-deadline") }}</th>
+        <th scope="col">{{ t.get("job-col-alarms") }}</th>
+        {% if can_manage %}<th scope="col"><span class="visually-hidden">{{ t.get("job-remove-run") }}</span></th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for run in open_runs %}
+      <tr>
+        <th scope="row"><code>{{ run.run_id }}</code></th>
+        <td><span class="status status-{{ run.state }}">{{ run.state_label }}</span></td>
+        <td title="{{ run.started_title }}">{{ run.started }}</td>
+        <td title="{{ run.deadline_title }}"{% if run.overdue %} class="overdue"{% endif %}>{{ run.deadline }}</td>
+        <td>{{ run.alarms }}</td>
+        {% if can_manage %}
+        <td>
+          <form method="post" action="/o/{{ membership.slug }}/jobs/{{ job_id }}/runs/{{ run.number }}/remove" class="inline-form" data-confirm="{{ t.get("job-remove-run-confirm") }}">
+            <button type="submit" class="link-button">{{ t.get("job-remove-run") }}</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if let Some(more) = more_open %}<p class="hint">{{ more }}</p>{% endif %}
+</section>
+{% endif %}
+
+<section class="panel">
+  <h2>{{ t.get("job-history") }}</h2>
+  {% if history.is_empty() %}
+  <p>{{ t.get("job-no-runs") }}</p>
+  {% else %}
+  <div class="table-scroll">
+  <table class="jobs">
+    <thead>
+      <tr>
+        <th scope="col">{{ t.get("job-col-run") }}</th>
+        <th scope="col">{{ t.get("dashboard-col-status") }}</th>
+        <th scope="col">{{ t.get("job-col-started") }}</th>
+        <th scope="col">{{ t.get("job-col-duration") }}</th>
+        <th scope="col">{{ t.get("job-col-host") }}</th>
+        <th scope="col">{{ t.get("job-col-exit-code") }}</th>
+        <th scope="col">{{ t.get("job-col-message") }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for run in history %}
+      <tr>
+        <th scope="row"><code>{{ run.run_id }}</code>{% if !run.tags.is_empty() %}<br><span class="hint">{{ run.tags }}</span>{% endif %}</th>
+        <td><span class="status status-{{ run.state }}">{{ run.state_label }}</span></td>
+        <td title="{{ run.started_title }}">{{ run.started }}</td>
+        <td>{% if run.open %}<span title="{{ run.deadline_title }}"{% if run.overdue %} class="overdue"{% endif %}>{{ run.deadline }}</span>{% else %}{{ run.duration }}{% endif %}</td>
+        <td>{{ run.host }}</td>
+        <td>{{ run.exit_code }}</td>
+        <td>{% if !run.message.is_empty() %}<details><summary>{{ t.get("job-show-message") }}</summary><pre class="message-text">{{ run.message }}</pre></details>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+  <p class="pager">
+    {% if paged %}<a href="/o/{{ membership.slug }}/jobs/{{ job_id }}">{{ t.get("job-newest-runs") }}</a>{% endif %}
+    {% if let Some(before) = older %}<a href="/o/{{ membership.slug }}/jobs/{{ job_id }}?before={{ before }}">{{ t.get("job-older-runs") }}</a>{% endif %}
+  </p>
+</section>
+{% endblock %}

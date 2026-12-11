@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("channels-title") }} · {{ membership.name }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <p class="hint"><a href="/o/{{ membership.slug }}">{{ membership.name }}</a></p>
+  <h1>{{ t.get("channels-title") }}</h1>
+  <p class="hint">{{ t.get("channels-intro") }}</p>
+  {% if confirms %}<p class="hint">{{ t.get("channels-confirm-hint") }}</p>{% endif %}
+  {% for message in notices %}<p class="message notice" role="status">{{ message }}</p>{% endfor %}
+  {% if let Some(message) = warning %}<p class="message warning" role="status">{{ message }}</p>{% endif %}
+  {% if let Some(message) = error %}<p class="message error" role="alert">{{ message }}</p>{% endif %}
+  {% if second_type %}<p class="message warning" role="status">{{ t.get("channels-second-type") }}</p>{% endif %}
+  {% if channels.is_empty() %}
+  <p>{{ t.get("channels-none") }}</p>
+  {% else %}
+  <div class="table-scroll">
+  <table class="table">
+    <thead><tr>
+      <th scope="col">{{ t.get("form-name") }}</th>
+      <th scope="col">{{ t.get("channels-provider") }}</th>
+      <th scope="col">{{ t.get("channels-receivers") }}</th>
+      <th scope="col">{{ t.get("channels-routing") }}</th>
+      {% if can_manage %}<th scope="col"></th>{% endif %}
+    </tr></thead>
+    <tbody>
+    {% for channel in channels %}
+    <tr>
+      <th scope="row">{{ channel.name }}</th>
+      <td>
+        {{ channel.provider }}
+        {% if !channel.configured %}<br><span class="tag tag-warning">{{ t.get("channels-not-configured") }}</span>{% else if !channel.allowed %}<br><span class="tag tag-warning">{{ t.get("channels-not-allowed") }}</span>{% endif %}
+      </td>
+      <td>
+        <ul class="receivers">
+          {% for receiver in channel.receivers %}
+          <li>
+            <code>{{ receiver.text }}</code>
+            {% if let Some(mark) = receiver.mark %}<span class="{{ receiver.mark_class }}">{{ mark }}</span>{% endif %}
+            {% if can_manage && receiver.can_send %}
+            <form method="post" action="/o/{{ membership.slug }}/confirmations" class="inline-form">
+              <input type="hidden" name="provider" value="{{ channel.kind }}">
+              <input type="hidden" name="receiver" value="{{ receiver.text }}">
+              <button type="submit" class="button">{{ t.get("confirm-send") }}</button>
+            </form>
+            {% endif %}
+            {% if can_manage && receiver.can_code %}
+            <form method="post" action="/o/{{ membership.slug }}/confirmations/code" class="inline-form">
+              <input type="hidden" name="receiver" value="{{ receiver.text }}">
+              <input name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="12" size="8" required aria-label="{{ t.get("confirm-code-label") }}" placeholder="{{ t.get("confirm-code-label") }}">
+              <button type="submit" class="button">{{ t.get("confirm-code-submit") }}</button>
+            </form>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </td>
+      <td>
+        {% if channel.enabled %}<span class="tag">{{ t.get("channels-state-enabled") }}</span>{% else %}<span class="tag tag-off">{{ t.get("channels-state-disabled") }}</span>{% endif %}
+        {% if channel.is_default %}<span class="tag">{{ t.get("channels-state-default") }}</span>{% endif %}
+      </td>
+      {% if can_manage %}
+      <td class="row-actions">
+        <a class="button" href="/o/{{ membership.slug }}/channels/{{ channel.id }}">{{ t.get("channels-edit") }}</a>
+        {% if channel.configured && channel.allowed %}
+        <form method="post" action="/o/{{ membership.slug }}/channels/{{ channel.id }}/test" class="inline-form">
+          <button type="submit" class="button">{{ t.get("channels-test") }}</button>
+        </form>
+        {% endif %}
+        <form method="post" action="/o/{{ membership.slug }}/channels/{{ channel.id }}/delete" class="inline-form" data-confirm="{{ t.get("channels-delete-confirm") }}">
+          <button type="submit" class="button">{{ t.get("channels-delete") }}</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% if can_manage %}
+<section class="panel narrow">
+  <h2>{{ t.get("channels-new-title") }}</h2>
+  {% if providers.is_empty() %}
+  <p>{{ t.get("channels-no-providers") }}</p>
+  {% else %}
+  <form method="post" action="/o/{{ membership.slug }}/channels" class="form">
+    {% include "channel_fields.html" %}
+    <button type="submit" class="button primary">{{ t.get("channels-create") }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endif %}
+{% endblock %}

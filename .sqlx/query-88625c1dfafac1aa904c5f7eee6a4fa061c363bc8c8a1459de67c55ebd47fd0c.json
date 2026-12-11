@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.slug, m.role FROM memberships m\n         JOIN organizations o ON o.id = m.organization_id\n         WHERE m.user_id = $1 ORDER BY o.slug",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "slug",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 1,
+        "name": "role",
+        "type_info": "Text"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "88625c1dfafac1aa904c5f7eee6a4fa061c363bc8c8a1459de67c55ebd47fd0c"
+}

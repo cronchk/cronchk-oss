@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE deliveries\n                     SET next_attempt_at = clock_timestamp() + $3::bigint * interval '1 second',\n                         lease_until = NULL, last_error = $4\n                     WHERE id = $1 AND attempts = $2 AND status = 'pending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int4",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "29c62665dc5621b174cccce454b2405686d5cd2d554fbe4d146d2f0b7e3eec64"
+}

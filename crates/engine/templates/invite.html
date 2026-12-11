@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ t.get("invite-title") }}{% endblock %}
+{% block content %}
+<section class="panel narrow">
+  <h1>{{ t.get("invite-title") }}</h1>
+  <p>{{ t.with("invite-text", "organization", organization) }}</p>
+  <p>{{ t.with("invite-role", "role", role_label) }}</p>
+  {% if let Some(message) = error %}<p class="message error" role="alert">{{ message }}</p>{% endif %}
+  {% if is_join() %}
+  <form method="post" action="/invite/{{ token }}" class="form">
+    {% include "legal_accept.html" %}
+    <button type="submit" class="button primary">{{ t.get("invite-join") }}</button>
+  </form>
+  {% endif %}
+  {% if is_other_email() %}
+  <p class="message error" role="alert">{{ t.with("invite-other-email", "email", email) }}</p>
+  {% endif %}
+  {% if is_log_in() %}
+  <p>{{ t.with("invite-log-in", "email", email) }}</p>
+  <p><a class="button primary" href="/login?next=/invite/{{ token }}">{{ t.get("nav-login") }}</a></p>
+  {% endif %}
+  {% if is_sign_up() %}
+  <form method="post" action="/invite/{{ token }}/signup" class="form">
+    <label for="email">{{ t.get("form-email") }}</label>
+    <input id="email" type="email" value="{{ email }}" disabled>
+    <label for="name">{{ t.get("form-name") }}</label>
+    <input id="name" name="name" type="text" maxlength="80" required value="{{ name }}" autocomplete="name">
+    <label for="password">{{ t.get("form-password") }}</label>
+    <input id="password" name="password" type="password" minlength="10" required autocomplete="new-password">
+    <p class="hint">{{ t.get("form-password-hint") }}</p>
+    <label for="language">{{ t.get("form-language") }}</label>
+    <select id="language" name="language">
+      {% for option in languages %}
+      <option value="{{ option.tag }}"{% if option.selected %} selected{% endif %}>{{ option.label }}</option>
+      {% endfor %}
+    </select>
+    {% include "legal_accept.html" %}
+    <button type="submit" class="button primary">{{ t.get("invite-sign-up") }}</button>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

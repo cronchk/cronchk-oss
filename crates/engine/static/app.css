@@ -1,0 +1,171 @@
+/* cronchk webapp styles. No build step. */
+
+:root {
+  /* Brand */
+  --brand: #4f46e5;
+  --brand-dark: #3730a3;
+  --brand-light: #eef2ff;
+  /* Status colors (PLAN.md, "Decisions beyond PROPOSAL.md") */
+  --status-running: #2563eb;
+  --status-ok: #16a34a;
+  --status-late: #dc2626;
+  --status-failed: #ea580c;
+  --status-paused: #6b7280;
+  --status-new: #d1d5db;
+  --status-removed: #374151;
+  /* Text and surfaces */
+  --text: #111827;
+  --text-muted: #4b5563;
+  --surface: #ffffff;
+  --background: #f9fafb;
+  --border: #e5e7eb;
+  --radius: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+
+* { box-sizing: border-box; }
+
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+
+a { color: var(--brand); }
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand { font-weight: 700; font-size: 1.25rem; color: var(--brand); text-decoration: none; }
+
+.topnav { display: flex; gap: 1rem; align-items: center; }
+
+.page { flex: 1; width: 100%; max-width: 72rem; margin: 0 auto; padding: 2rem 1.5rem; }
+
+.footer { padding: 1rem 1.5rem; color: var(--text-muted); font-size: 0.875rem; text-align: center; }
+
+.hero { max-width: 40rem; margin: 4rem auto; text-align: center; }
+
+.hero h1 { font-size: 2.25rem; margin-bottom: 0.5rem; }
+
+.lead { font-size: 1.125rem; color: var(--text-muted); }
+
+.actions { display: flex; gap: 0.75rem; justify-content: center; margin-top: 2rem; }
+
+.button {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+.button.primary:hover { background: var(--brand-dark); }
+
+.error-box { max-width: 32rem; margin: 4rem auto; text-align: center; }
+
+.error-code { font-size: 3rem; font-weight: 700; color: var(--brand); margin: 0; }
+
+/* Status badges */
+.status { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #fff; }
+.status-running { background: var(--status-running); }
+.status-ok { background: var(--status-ok); }
+.status-late { background: var(--status-late); }
+.status-failed { background: var(--status-failed); }
+.status-paused { background: var(--status-paused); }
+.status-new { background: var(--status-new); color: var(--text); }
+.status-removed { background: var(--status-removed); }
+
+/* Panels and forms */
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.5rem; margin-bottom: 1.5rem; }
+.panel.narrow { max-width: 28rem; margin-left: auto; margin-right: auto; }
+.form { display: flex; flex-direction: column; gap: 0.5rem; }
+.form label { font-weight: 600; margin-top: 0.5rem; }
+.form input, .form select, .form textarea { font: inherit; padding: 0.5rem; border: 1px solid var(--border); border-radius: var(--radius); }
+.form textarea { resize: vertical; }
+.form label.check { display: flex; gap: 0.5rem; align-items: center; font-weight: normal; }
+.form label.check input { padding: 0; }
+.form button { margin-top: 1rem; align-self: flex-start; }
+.hint { color: var(--text-muted); font-size: 0.875rem; margin: 0; }
+.message { padding: 0.75rem 1rem; border-radius: var(--radius); }
+.message.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+.message.notice { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+.message.warning { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+.list { padding-left: 1.25rem; }
+.inline-form { display: inline; margin: 0; }
+.link-button { background: none; border: none; padding: 0; color: var(--brand); font: inherit; cursor: pointer; text-decoration: underline; }
+
+/* Tables and secrets */
+.table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+.table th, .table td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table th { font-size: 0.875rem; color: var(--text-muted); }
+code.secret { display: block; padding: 0.75rem; background: var(--brand-light); border-radius: var(--radius); word-break: break-all; user-select: all; }
+code.env-lines { white-space: pre-wrap; }
+.subnav { display: flex; gap: 1rem; margin-top: 1rem; }
+
+/* Dashboard */
+.status-counts { display: flex; flex-wrap: wrap; gap: 0.75rem; list-style: none; padding: 0; margin: 0 0 0.75rem; }
+.status-counts .count { border-left: 4px solid var(--border); padding: 0.25rem 0.75rem; background: var(--background); border-radius: var(--radius); }
+.count-number { font-weight: 700; font-size: 1.25rem; }
+.count-running { border-left-color: var(--status-running); }
+.count-ok { border-left-color: var(--status-ok); }
+.count-late { border-left-color: var(--status-late); }
+.count-failed { border-left-color: var(--status-failed); }
+.count-paused { border-left-color: var(--status-paused); }
+.count-new { border-left-color: var(--status-new); }
+.table-scroll { overflow-x: auto; }
+.jobs { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+.jobs th, .jobs td { text-align: left; padding: 0.5rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.jobs thead th { font-size: 0.875rem; color: var(--text-muted); }
+.jobs tbody th { font-weight: 600; word-break: break-word; }
+.open-runs { list-style: none; padding: 0; margin: 0; font-size: 0.875rem; }
+.open-runs .overdue { color: var(--status-late); font-weight: 600; }
+.open-runs .more { color: var(--text-muted); }
+.run-strip { display: inline-flex; gap: 2px; }
+.run-cell { display: inline-block; width: 0.5rem; height: 1rem; border-radius: 2px; background: var(--status-new); }
+.run-running { background: var(--status-running); }
+.run-ok { background: var(--status-ok); }
+.run-late { background: var(--status-late); }
+.run-failed { background: var(--status-failed); }
+.run-removed { background: var(--status-removed); }
+
+/* Job page and alert log */
+.facts { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 1rem; color: var(--text-muted); }
+.job-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
+.button.danger { border-color: var(--status-late); color: var(--status-late); }
+.form label.checkbox { font-weight: 400; display: flex; gap: 0.5rem; align-items: center; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pager { display: flex; gap: 1rem; margin-top: 1rem; }
+.overdue { color: var(--status-late); font-weight: 600; }
+.message-text { white-space: pre-wrap; word-break: break-word; max-height: 20rem; overflow: auto; background: var(--background); padding: 0.5rem; border-radius: var(--radius); font-size: 0.8125rem; }
+.deliveries { list-style: none; padding: 0; margin: 0; font-size: 0.875rem; }
+.deliveries li + li { margin-top: 0.5rem; }
+.status-delivery-pending { background: var(--status-running); }
+.status-delivery-sent { background: var(--status-ok); }
+.status-delivery-failed { background: var(--status-late); }
+
+/* Channels and settings */
+.receivers { list-style: none; padding: 0; margin: 0; }
+.receivers code { word-break: break-all; }
+.tag { display: inline-block; padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.75rem; background: var(--brand-light); color: var(--brand-dark); }
+.tag-off { background: var(--status-new); color: var(--text); }
+.tag-warning { background: #fffbeb; color: #92400e; }
+.row-actions { white-space: nowrap; }
+.facts dt { font-weight: 600; margin-top: 0.5rem; }
+.facts dd { margin: 0; }
+.check-state { font-weight: 600; }
+.check-ok { color: var(--status-ok); }
+.check-failed { color: var(--status-late); }
+.check-pending { color: var(--text-muted); }
+.channel-choices { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.25rem; }

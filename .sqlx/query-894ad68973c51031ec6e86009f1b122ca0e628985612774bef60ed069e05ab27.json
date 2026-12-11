@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE runs SET state = 'removed', ended_at = $2::timestamptz, end_reason = 'removed',\n                         next_alarm_at = NULL,\n                         incident_resolved_at = CASE WHEN state = 'late' THEN $2::timestamptz\n                                                     ELSE incident_resolved_at END\n         WHERE id = $1 AND ended_at IS NULL\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "894ad68973c51031ec6e86009f1b122ca0e628985612774bef60ed069e05ab27"
+}

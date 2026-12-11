@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page.title }} · cronchk{% endblock title %}
+{% block description %}{{ page.description | default(value=trans(key="description", lang=lang)) }}{% endblock description %}
+{% block alternates %}{% set translations = page.translations %}{% include "partials/alternates.html" %}{% endblock alternates %}
+{% block language %}{% set translations = page.translations %}{% include "partials/language.html" %}{% endblock language %}
+
+{% block content %}
+<div class="wrap docs">
+  {% set current = page.permalink %}{% include "partials/docs-menu.html" %}
+  <article class="prose">
+    <h1>{{ page.title }}</h1>
+    {%- if page.toc | length > 1 %}
+    <nav class="toc" aria-label="{{ trans(key="on_this_page", lang=lang) }}">
+      <p>{{ trans(key="on_this_page", lang=lang) }}</p>
+      <ul>
+        {%- for heading in page.toc %}
+        <li><a href="#{{ heading.id }}">{{ heading.title }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+    {%- endif %}
+    {{ page.content | safe }}
+    <p class="source-link"><a href="{{ config.extra.source }}/blob/main/website/content/{{ page.relative_path }}">{{ trans(key="edit_source", lang=lang) }}</a></p>
+  </article>
+</div>
+{% endblock content %}

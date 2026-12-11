@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE runs SET next_alarm_at = $2\n             FROM jobs\n             WHERE runs.job_id = $1 AND jobs.id = runs.job_id\n               AND runs.state = 'late' AND runs.ended_at IS NULL\n               AND runs.alarm_count < jobs.alarm_limit",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "031e8c563d2c5c87f73f0d2c19fa137d19eba12ed69f6035422f5d04ba721d60"
+}

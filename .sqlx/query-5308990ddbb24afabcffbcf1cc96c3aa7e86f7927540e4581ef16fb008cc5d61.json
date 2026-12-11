@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE channels\n         SET name = $3, provider = $4, receivers = $5, is_default = $6, enabled = $7\n         WHERE organization_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Text",
+        "TextArray",
+        "Bool",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5308990ddbb24afabcffbcf1cc96c3aa7e86f7927540e4581ef16fb008cc5d61"
+}

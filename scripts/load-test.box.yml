@@ -1,0 +1,10 @@
+# The extra ports of a load test install on a separate box
+# (scripts/load-test.sh with LOADTEST_DOCKER_CONTEXT). The load test tool runs
+# outside the box and sends to the address of the box, so the ping port and
+# the metrics port are open on each address of the box during the test.
+# Use it only on a test machine on a private network.
+services:
+  engine:
+    ports:
+      - "${LOADTEST_BOX_PORT:-18090}:8080"
+      - "${LOADTEST_BOX_METRICS_PORT:-19464}:9464"

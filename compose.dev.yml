@@ -1,0 +1,36 @@
+# Services for development and tests. Start them with `make db-up`.
+# Do not use this file for an install. Use docker-compose.yml.
+name: cronchk-dev
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cronchk
+      POSTGRES_PASSWORD: cronchk
+      POSTGRES_DB: cronchk
+    # Parallel tests open many connections. Each test gets its own database.
+    command: ["postgres", "-c", "max_connections=300"]
+    # Bind to the local machine only. The password is not secret.
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      # Use TCP. During the first start, a temporary server listens only on
+      # the unix socket, and a socket check passes too early.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cronchk -d cronchk"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      # The first start of an empty volume can be slow.
+      start_period: 60s
+
+  mailpit:
+    image: axllent/mailpit:v1.34.1
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # web page and API
+
+volumes:
+  postgres-data:

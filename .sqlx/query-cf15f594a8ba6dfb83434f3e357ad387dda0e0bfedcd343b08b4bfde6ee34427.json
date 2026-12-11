@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO sessions (token_hash, user_id, expires_at)\n         VALUES ($1, $2, clock_timestamp() + $3::int * interval '1 day')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Int8",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "cf15f594a8ba6dfb83434f3e357ad387dda0e0bfedcd343b08b4bfde6ee34427"
+}

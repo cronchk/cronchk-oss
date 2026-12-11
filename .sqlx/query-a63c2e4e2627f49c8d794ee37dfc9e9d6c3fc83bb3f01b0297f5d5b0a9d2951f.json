@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE runs SET state = 'late', next_alarm_at = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a63c2e4e2627f49c8d794ee37dfc9e9d6c3fc83bb3f01b0297f5d5b0a9d2951f"
+}

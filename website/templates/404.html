@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}{{ trans(key="not_found_title", lang=lang) }} · cronchk{% endblock title %}
+
+{% block content %}
+<div class="wrap prose narrow">
+  <h1>{{ trans(key="not_found_title", lang=lang) }}</h1>
+  <p>{{ trans(key="not_found_text", lang=lang) }}</p>
+  <p><a href="{{ get_url(path="@/_index.md", lang=lang) }}">{{ trans(key="not_found_home", lang=lang) }}</a></p>
+</div>
+{% endblock content %}

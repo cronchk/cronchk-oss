@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE jobs SET status = computed.status\n         FROM (SELECT CASE\n             WHEN EXISTS (SELECT 1 FROM runs\n                          WHERE job_id = $1 AND state = 'late' AND ended_at IS NULL) THEN 'late'\n             WHEN EXISTS (SELECT 1 FROM runs\n                          WHERE job_id = $1 AND state = 'failed' AND incident_resolved_at IS NULL)\n                 THEN 'failed'\n             WHEN EXISTS (SELECT 1 FROM runs WHERE job_id = $1 AND ended_at IS NULL) THEN 'running'\n             WHEN EXISTS (SELECT 1 FROM runs\n                          WHERE job_id = $1 AND ended_at IS NOT NULL AND state <> 'removed')\n                 THEN 'ok'\n             ELSE 'new'\n         END AS status) AS computed\n         WHERE jobs.id = $1 AND jobs.status IS DISTINCT FROM computed.status",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a9be9be81673ffa8840e34052f657d8f1a84b1b50b8752de12af73d223ed5333"
+}

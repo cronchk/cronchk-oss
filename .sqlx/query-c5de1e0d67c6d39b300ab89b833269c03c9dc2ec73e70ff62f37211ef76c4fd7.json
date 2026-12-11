@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO job_channels (organization_id, job_id, channel_id)\n         SELECT $1, $2, channel FROM unnest($3::bigint[]) AS channel\n         ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c5de1e0d67c6d39b300ab89b833269c03c9dc2ec73e70ff62f37211ef76c4fd7"
+}

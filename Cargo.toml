@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["crates/engine", "crates/loadtest"]
+# The provider catalog is a separate git repository. It has its own workspace.
+exclude = ["providers"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "MIT"
+homepage = "https://cronchk.com"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+# Argon2 is very slow without optimization. Optimize it in debug builds
+# too, so that the tests of the log-in and sign-up run fast.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
+
+# macOS 27: the `strip` step of a release build breaks the proc-macro
+# libraries of the host ("mis-aligned LINKEDIT string pool"), and the build
+# cannot load them. Do not strip the host artifacts (build scripts and
+# proc-macros); the release binaries keep the default.
+[profile.release.build-override]
+strip = "none"
