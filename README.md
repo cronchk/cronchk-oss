@@ -1,6 +1,6 @@
 # cronchk
 
-cronchk is an open-source, self-hosted heartbeat monitor for scheduled jobs. A job tells cronchk when it starts and how long it can take. cronchk sends an alarm when the job does not report a success in time.
+cronchk is an open-source, self-hosted heartbeat monitor for scheduled jobs. Its name comes from CRON CHecK. A job tells cronchk when it starts and how long it can take. cronchk sends an alarm when the job does not report a success in time.
 
 The project is in development.
 
@@ -68,7 +68,7 @@ bot_token_env = "CRONCHK_TELEGRAM_TOKEN"
 
 ## Install with Docker Compose
 
-The docs of the website have the full steps. Until cronchk.com is published, read them with `make website` or the preview of "Website" (the source files are Zola pages in `website/content/docs/`): [the install guide](https://cronchk.com/docs/install/) ([source](website/content/docs/install.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/install/)) for Docker Compose, the container image and the binary, the database, the reverse proxy, backups and upgrades; [the providers](https://cronchk.com/docs/providers/) ([source](website/content/docs/providers.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/providers/)); and [the watchdog guide](https://cronchk.com/docs/watchdog/) ([source](website/content/docs/watchdog.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/watchdog/)). This section is the short form.
+The docs of the website have the full steps. Until cronchk.com is published, read them with `make website` (the source files are Zola pages in `website/content/docs/`): [the install guide](https://cronchk.com/docs/install/) ([source](website/content/docs/install.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/install/)) for Docker Compose, the container image and the binary, the database, the reverse proxy, backups and upgrades; [the providers](https://cronchk.com/docs/providers/) ([source](website/content/docs/providers.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/providers/)); and [the watchdog guide](https://cronchk.com/docs/watchdog/) ([source](website/content/docs/watchdog.md)) ([pt-BR](https://cronchk.com/pt-BR/docs/watchdog/)). This section is the short form.
 
 The repository has a `Dockerfile` (one static binary and the CA certificates, with no shell) and a `docker-compose.yml` with the engine and Postgres 16.
 
@@ -388,7 +388,7 @@ Stop the services with `make db-down`. The database data stays in a Docker volum
 | `make test` | Run the tests. |
 | `make test-sh` | Run shellcheck on `scripts/*.sh` and the cronchk.sh tests with `/bin/bash` (bash 3.2 on macOS). They need shellcheck, curl and python3, and take about 70 s. |
 | `make test-sh-docker` | Run the cronchk.sh tests with bash 5 in Docker (image `bash:5` with curl and python3). |
-| `make website` | Build the website (`website/`) into `target/website` with Zola. See "Website". |
+| `make website` | Build the website (`website/`) into `target/website` with Zola. |
 | `make website-check` | Build the website into a temporary folder and check each internal link and anchor (`scripts/check-links.sh`, python3). |
 | `make check` | Run all the checks above. |
 | `make db-up`, `make db-down` | Start or stop the development services. |
@@ -407,20 +407,6 @@ Stop the services with `make db-down`. The database data stays in a Docker volum
 - Docker with buildx, an image store for more than one platform (the containerd image store) and emulation of the other platform (Docker Desktop, or Colima). With Colima, keep the repository under your home folder: Colima shares only that folder with its VM.
 
 The build reads the sqlx offline data (`SQLX_OFFLINE=true`), so it needs no database. The Linux binaries have no dependency; the macOS binaries link only to system libraries. The image comes from the same Linux binaries (`release/image.Dockerfile`); the `Dockerfile` at the root builds an image from source.
-
-## Website
-
-`website/` is the website of cronchk.com: a static site for Zola, with each page in en-US (`page.md`) and pt-BR (`page.pt-BR.md`). The home page takes its text from the front matter of `content/_index.md` and `content/_index.pt-BR.md`; the docs are the Markdown pages in `content/docs/` (install, providers, configuration, cronchk.sh, ping API, examples, watchdog). `make website` builds the site into `target/website` and copies `scripts/cronchk.sh` to `/cronchk.sh`. For a local preview:
-
-```sh
-scripts/website.sh target/website-preview http://127.0.0.1:8000
-python3 -m http.server --directory target/website-preview 8000
-```
-
-- Change the en-US and the pt-BR page together. `tests/website.rs` checks that each page has both files, that each template text (`[translations]` of `website/config.toml`) has both languages, and that the configuration page lists each setting in both languages.
-- Zola renders the Markdown with its template engine, so `{{ … }}` and `{% … %}` in a page are code, not text. Put such text (for example `{{1}}`) in `{% raw %}…{% endraw %}`. `tests/website.rs` fails on template syntax outside a raw block.
-- Link a docs page with `@/docs/<page>.md` (`@/docs/<page>.pt-BR.md` in pt-BR), so that Zola checks the link. Link a README section on GitHub.
-- The pages use no external resources: no CDN, no web fonts, no analytics.
 
 ## License
 
