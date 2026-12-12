@@ -98,7 +98,7 @@ The watchdog shows that the engine runs and that its checker completes its cycle
 | The checker completes its cycles but falls behind. | `cronchk_checker_lag_seconds`. |
 | One instance of several stops, or its checker is stuck, while the other instances work. | `up` and `cronchk_checker_last_cycle_age_seconds` of each instance, or `/readyz` of each instance. |
 
-[Metrics](https://github.com/bbcoimbra/cronchk-oss#metrics) in the README has each metric, and `cronchk status` prints the same values from the database when you have no Prometheus. With Prometheus, these rules complete the watchdog:
+[Metrics](https://github.com/cronchk/cronchk-oss#metrics) in the README has each metric, and `cronchk status` prints the same values from the database when you have no Prometheus. With Prometheus, these rules complete the watchdog:
 
 | Alert | Expression | For |
 | --- | --- | --- |

@@ -1,5 +1,5 @@
 # Build the website cronchk.com (website/) with Zola and deploy it to GitHub
-# Pages. It runs only in the public copy (bbcoimbra/cronchk-oss), which has
+# Pages. It runs only in the public copy (cronchk/cronchk-oss), which has
 # the Pages site and the custom domain; in another repository the jobs skip.
 name: Website
 
@@ -29,7 +29,7 @@ env:
 
 jobs:
   build:
-    if: github.repository == 'bbcoimbra/cronchk-oss'
+    if: github.repository == 'cronchk/cronchk-oss'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:

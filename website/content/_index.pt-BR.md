@@ -28,8 +28,8 @@ examples_text = "Coloque o `cronchk.sh` na frente do comando. O comando roda com
 examples_more = "Ler a referência do cronchk.sh"
 install_title = "Instalação"
 install_text = "O Docker Compose inicia o engine e o Postgres em um servidor. Depois coloque um proxy reverso com TLS na frente do engine."
-install_code = '''git clone https://github.com/bbcoimbra/cronchk-oss.git cronchk && cd cronchk
-git clone https://github.com/bbcoimbra/cronchk-providers-oss.git providers
+install_code = '''git clone https://github.com/cronchk/cronchk-oss.git cronchk && cd cronchk
+git clone https://github.com/cronchk/cronchk-providers-oss.git providers
 printf 'POSTGRES_PASSWORD=%s\nCRONCHK_PUBLIC_URL=https://cronchk.example.com\nCRONCHK_CONFIG_FILE=./cronchk.toml\n' \
   "$(openssl rand -hex 32)" > .env
 cp cronchk.toml.example cronchk.toml && chmod 644 cronchk.toml

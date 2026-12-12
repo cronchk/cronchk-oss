@@ -16,13 +16,13 @@ Há três formas de instalar o engine:
 
 ## Antes de começar
 
-- **Um servidor.** Uma instância do engine com 1 CPU e 1 GiB de memória recebe cerca de 1.800 pings por segundo e 100.000 jobs (veja [o teste de capacidade](https://github.com/bbcoimbra/cronchk-oss/blob/main/docs/capacity.md), em inglês). Linux em x86_64 ou arm64.
+- **Um servidor.** Uma instância do engine com 1 CPU e 1 GiB de memória recebe cerca de 1.800 pings por segundo e 100.000 jobs (veja [o teste de capacidade](https://github.com/cronchk/cronchk-oss/blob/main/docs/capacity.md), em inglês). Linux em x86_64 ou arm64.
 - **Um nome DNS e TLS.** O engine fala HTTP sem TLS. Coloque um proxy reverso com TLS na frente dele, como Caddy ou nginx. Os exemplos usam `cronchk.example.com`.
 - **Postgres 16 ou mais novo.** O Docker Compose inicia o Postgres para você.
 - **Pelo menos uma conta de provedor:** um bot do Telegram ou uma conta SMTP. Use dois provedores, para que os alertas cheguem mesmo quando um provedor parar.
 - **Um watchdog:** outra instalação do cronchk ou um serviço de heartbeat. Ele envia um alarme quando esta instalação para. Veja o [guia do watchdog](@/docs/watchdog.pt-BR.md).
 
-Cada versão tem um binário para cada plataforma, um arquivo `SHA256SUMS` e a imagem de contêiner `cronchk:<versão>`. Até a primeira versão pública, gere esses arquivos com `make release` (veja [Release builds](https://github.com/bbcoimbra/cronchk-oss#release-builds), no README (em inglês)), ou gere a imagem a partir do repositório com o Docker Compose.
+Cada versão tem um binário para cada plataforma, um arquivo `SHA256SUMS` e a imagem de contêiner `cronchk:<versão>`. Até a primeira versão pública, gere esses arquivos com `make release` (veja [Release builds](https://github.com/cronchk/cronchk-oss#release-builds), no README (em inglês)), ou gere a imagem a partir do repositório com o Docker Compose.
 
 ## Escolher o modo de cadastro
 
@@ -51,7 +51,7 @@ Uma pessoa ainda pode criar muitas contas e organizações. Os limites de cada o
 O repositório tem um `docker-compose.yml` com o engine e o Postgres 16. A porta do engine fica em `127.0.0.1:8080` do host. O Postgres não tem porta publicada.
 
 1. Instale o Docker com o plugin Compose.
-2. Obtenha os arquivos. Para gerar a imagem a partir do código, clone o repositório do engine e o catálogo de provedores em `providers/` ([Development](https://github.com/bbcoimbra/cronchk-oss#development), no README (em inglês)). Para usar uma imagem de versão, você precisa só de `docker-compose.yml` e `cronchk.toml.example`.
+2. Obtenha os arquivos. Para gerar a imagem a partir do código, clone o repositório do engine e o catálogo de provedores em `providers/` ([Development](https://github.com/cronchk/cronchk-oss#development), no README (em inglês)). Para usar uma imagem de versão, você precisa só de `docker-compose.yml` e `cronchk.toml.example`.
 3. Escreva o arquivo `.env` ao lado do `docker-compose.yml`:
 
    ```sh
@@ -86,7 +86,7 @@ O repositório tem um `docker-compose.yml` com o engine e o Postgres 16. A porta
 
 8. Coloque o [proxy reverso com TLS](#colocar-um-proxy-reverso-com-tls-na-frente) na frente do engine, e continue com [os primeiros passos](#primeiros-passos).
 
-`docker compose exec engine /cronchk status` mostra as filas e os atrasos da instalação. O listener de métricas fica em `engine:9464` na rede do Compose, sem porta publicada ([Metrics](https://github.com/bbcoimbra/cronchk-oss#metrics), no README (em inglês)).
+`docker compose exec engine /cronchk status` mostra as filas e os atrasos da instalação. O listener de métricas fica em `engine:9464` na rede do Compose, sem porta publicada ([Metrics](https://github.com/cronchk/cronchk-oss#metrics), no README (em inglês)).
 
 ## Instalar com a imagem de contêiner
 
@@ -278,15 +278,15 @@ O watchdog é o principal sinal de que a instalação parou. Defina `watchdog_ur
 
 ## Logs, saúde e métricas
 
-- **Logs.** O engine escreve o log no stderr (Docker: `docker compose logs engine`; systemd: `journalctl -u cronchk`). `log_format = "json"` gera um objeto JSON por linha. O engine registra uma linha para cada requisição no nível INFO: uma instalação com muito tráfego pode descartar essas linhas com `log_level = "info,tower_http=warn"`. Mantenha o target `security` em INFO para os eventos de segurança ([Headers and logs](https://github.com/bbcoimbra/cronchk-oss#headers-and-logs), no README (em inglês)). Não use TRACE para outros crates (por exemplo `RUST_LOG=trace`): os crates de HTTP então escrevem dados brutos do protocolo, que podem conter chaves de API e senhas. O log do próprio engine nunca tem um segredo, um destinatário ou o conteúdo de um ping.
+- **Logs.** O engine escreve o log no stderr (Docker: `docker compose logs engine`; systemd: `journalctl -u cronchk`). `log_format = "json"` gera um objeto JSON por linha. O engine registra uma linha para cada requisição no nível INFO: uma instalação com muito tráfego pode descartar essas linhas com `log_level = "info,tower_http=warn"`. Mantenha o target `security` em INFO para os eventos de segurança ([Headers and logs](https://github.com/cronchk/cronchk-oss#headers-and-logs), no README (em inglês)). Não use TRACE para outros crates (por exemplo `RUST_LOG=trace`): os crates de HTTP então escrevem dados brutos do protocolo, que podem conter chaves de API e senhas. O log do próprio engine nunca tem um segredo, um destinatário ou o conteúdo de um ping.
 - **Uma entrega que falhou.** Uma linha de log do dispatcher tem `delivery_id`, mas não o destinatário. Para encontrar o destinatário, leia o banco de dados:
 
   ```sql
   SELECT d.provider, d.receiver, d.last_error, d.attempts FROM deliveries d WHERE d.id = <delivery_id>;
   ```
 
-- **Saúde.** `GET /livez` (o processo) e `GET /readyz` (o processo e o banco de dados). Veja [Health endpoints](https://github.com/bbcoimbra/cronchk-oss#health-endpoints), no README (em inglês).
-- **Métricas.** Defina `metrics_listen` (e `metrics_token`) para o Prometheus. Não publique a porta. Veja [Metrics](https://github.com/bbcoimbra/cronchk-oss#metrics), no README (em inglês).
+- **Saúde.** `GET /livez` (o processo) e `GET /readyz` (o processo e o banco de dados). Veja [Health endpoints](https://github.com/cronchk/cronchk-oss#health-endpoints), no README (em inglês).
+- **Métricas.** Defina `metrics_listen` (e `metrics_token`) para o Prometheus. Não publique a porta. Veja [Metrics](https://github.com/cronchk/cronchk-oss#metrics), no README (em inglês).
 - **Status.** `cronchk status` mostra as filas e os atrasos do checker e do dispatcher, a partir do banco de dados.
 
 ## Backup e restauração

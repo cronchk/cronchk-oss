@@ -21,9 +21,9 @@ O engine lê o `cronchk.toml` da pasta atual. A opção `--config` ou a variáve
 | `rate_limit_per_second` | `20` | O limite de pings para cada chave de API, e para todas as chaves de uma organização juntas, de 1 a 10000. |
 | `check_interval_seconds` | `5` | O tempo entre dois ciclos do checker, de 1 a 10. |
 | `trusted_proxies` | `[]` | Endereços IP ou redes de proxies reversos. Só esses proxies podem informar o endereço do cliente em `X-Forwarded-For` e o id da requisição em `X-Request-Id`. |
-| `metrics_listen` | não definida (desligado) | O endereço e a porta do listener de métricas, por exemplo `127.0.0.1:9464`. Ele não pode usar a porta de `listen` no mesmo endereço (`0.0.0.0` vale como cada endereço IPv4, `::` como cada endereço). Veja [Metrics](https://github.com/bbcoimbra/cronchk-oss#metrics), no README (em inglês). |
+| `metrics_listen` | não definida (desligado) | O endereço e a porta do listener de métricas, por exemplo `127.0.0.1:9464`. Ele não pode usar a porta de `listen` no mesmo endereço (`0.0.0.0` vale como cada endereço IPv4, `::` como cada endereço). Veja [Metrics](https://github.com/cronchk/cronchk-oss#metrics), no README (em inglês). |
 | `metrics_token` | não definida | O bearer token de `/metrics`: 32 caracteres ASCII visíveis ou mais, sem espaços. Precisa de `metrics_listen`. É um segredo: use `metrics_token_env` para mantê-lo fora do arquivo. |
-| `log_format` | `text` | O formato das linhas de log no stderr: `text` ou `json`. Veja [Logs](https://github.com/bbcoimbra/cronchk-oss#logs), no README (em inglês). |
+| `log_format` | `text` | O formato das linhas de log no stderr: `text` ou `json`. Veja [Logs](https://github.com/cronchk/cronchk-oss#logs), no README (em inglês). |
 | `log_level` | `info` | O filtro de log na sintaxe do `RUST_LOG`, por exemplo `info,tower_http=warn`. O `RUST_LOG` vale quando está definido. |
 | `allowed_providers` | cada provedor configurado | Os provedores que as organizações podem usar nos canais, como `["telegram", "email"]`. Cada nome precisa de uma tabela `[providers.<nome>]`. Uma lista vazia é um erro. |
 | `allowed_email_domains` | `[]` (qualquer domínio) | Os domínios dos destinatários de e-mail, como `["example.com"]`. Só o próprio domínio vale: `example.com` não permite `ops.example.com`. Escreva cada domínio que você permite. |

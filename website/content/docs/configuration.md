@@ -21,9 +21,9 @@ The engine reads `cronchk.toml` in the current directory. The `--config` option 
 | `rate_limit_per_second` | `20` | The ping limit for each API key, and for all keys of one organization together, from 1 to 10000. |
 | `check_interval_seconds` | `5` | The time between two checker cycles, from 1 to 10. |
 | `trusted_proxies` | `[]` | IP addresses or networks of reverse proxies. Only these proxies can give the client address in `X-Forwarded-For` and the request id in `X-Request-Id`. |
-| `metrics_listen` | not set (off) | The address and port of the metrics listener, for example `127.0.0.1:9464`. It must not use the port of `listen` on the same address (`0.0.0.0` counts as each IPv4 address, `::` as each address). See [Metrics](https://github.com/bbcoimbra/cronchk-oss#metrics). |
+| `metrics_listen` | not set (off) | The address and port of the metrics listener, for example `127.0.0.1:9464`. It must not use the port of `listen` on the same address (`0.0.0.0` counts as each IPv4 address, `::` as each address). See [Metrics](https://github.com/cronchk/cronchk-oss#metrics). |
 | `metrics_token` | not set | The bearer token of `/metrics`: 32 visible ASCII characters or more, with no spaces. It needs `metrics_listen`. A secret: use `metrics_token_env` to keep it out of the file. |
-| `log_format` | `text` | The format of the log lines on stderr: `text` or `json`. See [Logs](https://github.com/bbcoimbra/cronchk-oss#logs). |
+| `log_format` | `text` | The format of the log lines on stderr: `text` or `json`. See [Logs](https://github.com/cronchk/cronchk-oss#logs). |
 | `log_level` | `info` | The log filter in the `RUST_LOG` syntax, for example `info,tower_http=warn`. `RUST_LOG` wins when it is set. |
 | `allowed_providers` | each configured provider | The providers that organizations can use for their channels, such as `["telegram", "email"]`. Each name must have a `[providers.<name>]` table. An empty list is an error. |
 | `allowed_email_domains` | `[]` (each domain) | The domains of email receivers, such as `["example.com"]`. Only the domain itself matches: `example.com` does not allow `ops.example.com`. Write each domain that you allow. |

@@ -16,13 +16,13 @@ There are three ways to install the engine:
 
 ## Before you start
 
-- **A server.** One engine instance with 1 CPU and 1 GiB memory takes about 1,800 pings each second and 100,000 jobs (see [the capacity test](https://github.com/bbcoimbra/cronchk-oss/blob/main/docs/capacity.md)). Linux on x86_64 or arm64.
+- **A server.** One engine instance with 1 CPU and 1 GiB memory takes about 1,800 pings each second and 100,000 jobs (see [the capacity test](https://github.com/cronchk/cronchk-oss/blob/main/docs/capacity.md)). Linux on x86_64 or arm64.
 - **A DNS name and TLS.** The engine speaks plain HTTP. Put a TLS reverse proxy in front of it, such as Caddy or nginx. The examples use `cronchk.example.com`.
 - **Postgres 16 or later.** Docker Compose starts it for you.
 - **At least one provider account:** a Telegram bot or an SMTP account. Use two providers, so that the alerts still arrive when one provider stops.
 - **A watchdog:** another cronchk install or a heartbeat service. It sends an alarm when this install stops. See the [watchdog guide](@/docs/watchdog.md).
 
-Each release has a binary for each platform, a `SHA256SUMS` file and the container image `cronchk:<version>`. Until the first public release, build them with `make release` (see [Release builds](https://github.com/bbcoimbra/cronchk-oss#release-builds) in the README), or build the image from the repository with Docker Compose.
+Each release has a binary for each platform, a `SHA256SUMS` file and the container image `cronchk:<version>`. Until the first public release, build them with `make release` (see [Release builds](https://github.com/cronchk/cronchk-oss#release-builds) in the README), or build the image from the repository with Docker Compose.
 
 ## Choose the sign-up mode
 
@@ -51,7 +51,7 @@ A person can still make many accounts and organizations. The limits of each orga
 The repository has a `docker-compose.yml` with the engine and Postgres 16. The engine port is bound to `127.0.0.1:8080` of the host. Postgres has no published port.
 
 1. Install Docker with the Compose plugin.
-2. Get the files. To build the image from source, clone the engine repository and the provider catalog into `providers/` ([Development](https://github.com/bbcoimbra/cronchk-oss#development) in the README). To use a release image, you need only `docker-compose.yml` and `cronchk.toml.example`.
+2. Get the files. To build the image from source, clone the engine repository and the provider catalog into `providers/` ([Development](https://github.com/cronchk/cronchk-oss#development) in the README). To use a release image, you need only `docker-compose.yml` and `cronchk.toml.example`.
 3. Write the file `.env` next to `docker-compose.yml`:
 
    ```sh
@@ -86,7 +86,7 @@ The repository has a `docker-compose.yml` with the engine and Postgres 16. The e
 
 8. Put the [TLS reverse proxy](#put-a-tls-reverse-proxy-in-front) in front of the engine, then continue with [the first steps](#first-steps).
 
-`docker compose exec engine /cronchk status` prints the queues and the lags of the install. The metrics listener is on `engine:9464` in the Compose network, with no published port ([Metrics](https://github.com/bbcoimbra/cronchk-oss#metrics) in the README).
+`docker compose exec engine /cronchk status` prints the queues and the lags of the install. The metrics listener is on `engine:9464` in the Compose network, with no published port ([Metrics](https://github.com/cronchk/cronchk-oss#metrics) in the README).
 
 ## Install with the container image
 
@@ -278,15 +278,15 @@ The watchdog is the main signal that the install is down. Set `watchdog_url` to 
 
 ## Logs, health and metrics
 
-- **Logs.** The engine writes its log on stderr (Docker: `docker compose logs engine`; systemd: `journalctl -u cronchk`). `log_format = "json"` gives one JSON object on each line. The engine logs one line for each request at INFO: a busy install can drop these lines with `log_level = "info,tower_http=warn"`. Keep the `security` target at INFO for the security events ([Headers and logs](https://github.com/bbcoimbra/cronchk-oss#headers-and-logs) in the README). Do not use TRACE for other crates (for example `RUST_LOG=trace`): the HTTP crates then write raw protocol data, which can hold API keys and passwords. The log of the engine itself never has a secret, a receiver or ping content.
+- **Logs.** The engine writes its log on stderr (Docker: `docker compose logs engine`; systemd: `journalctl -u cronchk`). `log_format = "json"` gives one JSON object on each line. The engine logs one line for each request at INFO: a busy install can drop these lines with `log_level = "info,tower_http=warn"`. Keep the `security` target at INFO for the security events ([Headers and logs](https://github.com/cronchk/cronchk-oss#headers-and-logs) in the README). Do not use TRACE for other crates (for example `RUST_LOG=trace`): the HTTP crates then write raw protocol data, which can hold API keys and passwords. The log of the engine itself never has a secret, a receiver or ping content.
 - **A failed delivery.** A log line of the dispatcher has `delivery_id`, but not the receiver. To find the receiver, read the database:
 
   ```sql
   SELECT d.provider, d.receiver, d.last_error, d.attempts FROM deliveries d WHERE d.id = <delivery_id>;
   ```
 
-- **Health.** `GET /livez` (the process) and `GET /readyz` (the process and the database). See [Health endpoints](https://github.com/bbcoimbra/cronchk-oss#health-endpoints) in the README.
-- **Metrics.** Set `metrics_listen` (and `metrics_token`) for Prometheus. Do not publish the port. See [Metrics](https://github.com/bbcoimbra/cronchk-oss#metrics) in the README.
+- **Health.** `GET /livez` (the process) and `GET /readyz` (the process and the database). See [Health endpoints](https://github.com/cronchk/cronchk-oss#health-endpoints) in the README.
+- **Metrics.** Set `metrics_listen` (and `metrics_token`) for Prometheus. Do not publish the port. See [Metrics](https://github.com/cronchk/cronchk-oss#metrics) in the README.
 - **Status.** `cronchk status` prints the queues and the lags of the checker and of the dispatcher, from the database.
 
 ## Back up and restore

@@ -361,7 +361,7 @@ The install gauges complete the map: `cronchk_checker_lag_seconds` is a latency 
 - cargo-nextest (`cargo install cargo-nextest`).
 - shellcheck, curl and python3 for the cronchk.sh tests.
 - Zola 0.23.6 for the website: the zola in `PATH` when it has this version, else this version when mise has installed it (`mise install zola@0.23.6`; `ZOLA_VERSION` changes the version). The scripts install nothing.
-- The provider catalog in `providers/`. It is a separate git repository (`cronchk-providers`), and the engine uses it through a Cargo path dependency. Clone it into `providers/` before you build (`git clone https://github.com/bbcoimbra/cronchk-providers-oss.git providers`). The engine repository ignores this directory.
+- The provider catalog in `providers/`. It is a separate git repository (`cronchk-providers`), and the engine uses it through a Cargo path dependency. Clone it into `providers/` before you build (`git clone https://github.com/cronchk/cronchk-providers-oss.git providers`). The engine repository ignores this directory.
 
 ### Set up
 

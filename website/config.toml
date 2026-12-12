@@ -18,8 +18,8 @@ style = "class"
 theme = "github-dark"
 
 [extra]
-source = "https://github.com/bbcoimbra/cronchk-oss"
-providers_source = "https://github.com/bbcoimbra/cronchk-providers-oss"
+source = "https://github.com/cronchk/cronchk-oss"
+providers_source = "https://github.com/cronchk/cronchk-providers-oss"
 
 # The text of the templates. Each key must also be in the pt-BR table.
 [translations]
